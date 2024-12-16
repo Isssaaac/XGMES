@@ -18,7 +18,8 @@ using FNMES.Entity.Sys;
 using FNMES.Entity.DTO.ApiData;
 using System.Linq;
 using SqlSugar;
-
+using FNMES.Entity.Record;
+using FNMES.Utility.ResponseModels;
 
 namespace MES.WebUI.Areas.Param.Controllers
 {
@@ -29,6 +30,7 @@ namespace MES.WebUI.Areas.Param.Controllers
         private readonly ParamOrderLogic orderLogic;
         private readonly SysLineLogic sysLineLogic;
         private readonly ParamProductLogic productLogic;
+
         public OrderController()
         {
             orderLogic = new ParamOrderLogic();
@@ -47,7 +49,7 @@ namespace MES.WebUI.Areas.Param.Controllers
 
         [Route("param/order/index")]
         [HttpPost, AuthorizeChecked]
-        public ActionResult Index(int pageIndex, int pageSize, string keyWord,string configId,string index)
+        public ActionResult Index(int pageIndex, int pageSize, string keyWord, string configId, string index)
         {
             try
             {
@@ -69,8 +71,8 @@ namespace MES.WebUI.Areas.Param.Controllers
                     result = false,
                     msg = E.Message,
                     list = new List<ParamOrder>(),
-                    count =0
-                }.ToJson()) ;
+                    count = 0
+                }.ToJson());
             }
         }
 
@@ -87,8 +89,44 @@ namespace MES.WebUI.Areas.Param.Controllers
         [HttpPost, LoginChecked]
         public ActionResult GetForm(string primaryKey, string configId)
         {
-            ParamOrder entity = orderLogic.GetWithQty(long.Parse(primaryKey),configId);
+            ParamOrder entity = orderLogic.GetWithQty(long.Parse(primaryKey), configId);
             return Content(entity.ToJson());
+        }
+
+        [Route("param/order/data")]
+        [HttpGet]
+        public ActionResult Data()
+        {
+            return View();
+        }
+
+        [Route("param/order/getData")]
+        [HttpPost]
+        public ActionResult getData(int pageIndex, int pageSize,string primaryKey, string configId)
+        {
+            try {
+                int totalCount = 0;
+                List<RecordOrderStart> entity = orderLogic.GetProductInOrder(pageIndex, pageSize,long.Parse(primaryKey), configId,ref totalCount);
+                
+                LayPadding<RecordOrderStart> result = new LayPadding<RecordOrderStart>()
+                {
+                    result = true,
+                    msg = "success",
+                    list = entity,
+                    count = totalCount//pageData.Count
+                };
+                return Content(result.ToJson());
+            }
+            catch (Exception E)
+            {
+                return Content(new LayPadding<RecordPartData>()
+                {
+                    result = false,
+                    msg = E.Message,
+                    list = new List<RecordPartData>(),
+                    count = 0
+                }.ToJson());
+            }
         }
 
         [Route("param/order/start")]
@@ -143,7 +181,6 @@ namespace MES.WebUI.Areas.Param.Controllers
             {
                 return Error("选中工单不满足开工条件");
             }
-            
         }
 
         [Route("param/order/pause")]
@@ -244,7 +281,7 @@ namespace MES.WebUI.Areas.Param.Controllers
             }
         }
 
-        object GetOrderLock=new object();
+        object GetOrderLock = new object();
         [Route("param/order/getOrder")]
         [HttpPost, LoginChecked]
         public ActionResult GetOrder(string configId)
@@ -266,7 +303,7 @@ namespace MES.WebUI.Areas.Param.Controllers
                     List<ParamOrder> paramOrders = new List<ParamOrder>();
                     foreach (var model in retMessage.data.workOrderList)
                     {
-                        //241205同步工单岀档位数据packCellGear
+                        //241205同步工单岀档位数据
                         paramOrders.Add(new ParamOrder()
                         {
                             Id = SnowFlakeSingle.instance.NextId(),
@@ -280,7 +317,9 @@ namespace MES.WebUI.Areas.Param.Controllers
                             ReceiveTime = DateTime.Now,
                             Flag = "0",
                             FinishFlag = "0",
-                            OperatorNo = ""
+                            OperatorNo = "",
+                            //广州和赣州的不确定是否能同步，如果不同步的话，这里会不会报错，241217证实有无都不会报错
+                            PackCellGear = model.packCellGear
                         });
                     }
                     //这里插入工单信息到线体mes数据库，后面插入
@@ -361,9 +400,25 @@ namespace MES.WebUI.Areas.Param.Controllers
             else
             {
                 return Error("工厂接口访问失败");
-
             }
+        }
 
+        //同步产品配方
+        [Route("param/order/scrapped")]
+        [HttpPost]
+        public ActionResult Scrapped(string primaryKey,string configId,bool isScrapped)
+        {
+            SysLine sysLine = sysLineLogic.GetByConfigId(configId);
+            var ret = orderLogic.Scrapped(configId, primaryKey, isScrapped);
+            string msg = isScrapped ? "报废" : "取消报废";
+            if (ret)
+            {
+                return Success($"{msg}成功");
+            }
+            else
+            {
+                return Error($"{msg}失败");
+            }
         }
     }
 }
