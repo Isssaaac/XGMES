@@ -1,0 +1,179 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>数据记录</title>
+    <link href="~/Content/layui/css/layui.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/console.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/animate.css" rel="stylesheet" />
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/select2/css/select2.css" rel="stylesheet" />
+    <!--[if lt IE 9]>
+        <script src="/Content/jquery/jquery-1.9.1.min.js"></script>
+    <![endif]-->
+    <!--[if gte IE 9]><!-->
+    <script src="~/Content/jquery/jquery.min.js"></script>
+    <!--<![endif]-->
+    <!--[if lt IE 9]>
+    <script src="https://cdn.staticfile.org/html5shiv/r29/html5.min.js"></script>
+    <script src="https://cdn.staticfile.org/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <script src="~/Content/layui/layui.js"></script>
+    <script src="~/Content/ztree/js/jquery.ztree.all.min.js"></script>
+    <link href="~/Content/ztree/css/metroStyle/metroStyle.css" rel="stylesheet" />
+    <script src="~/Content/select2/js/select2.min.js"></script>
+    <script src="~/Content/framework/js/global.js"></script>
+</head>
+<style>
+    #gridList td {
+        width: 50px
+    }
+</style>
+<body>
+    <div class="container-fluid fadeIn animated">
+        <div class="layui-inline" style="margin-bottom: 1px;margin-top: 10px">
+            <select lay-ignore name="tableName" class="select2" id="tableName" style="width: 250px;height: 30px;" lay-verify="required"></select>
+        </div>
+
+        <div class="panel container-panel">
+            <div class="panel-body">
+                <div id="toolbar" class="FNMES-table-toolbar">
+
+                    <div class="layui-inline" id="ID-laydate-range">
+                        <div class="layui-input-inline">
+                            <input type="text" autocomplete="off" id="ID-laydate-start-date" style="width: 200px;height: 40px;" class="layui-input" placeholder="开始日期">
+                        </div>
+                        <div class="layui-input-inline">
+                            <input type="text" autocomplete="off" id="ID-laydate-end-date" style="width: 200px;height: 40px;" class="layui-input" placeholder="结束日期">
+                        </div>
+                    </div>
+
+                    <button id="btnSearch" class="toolbar-search-button layui-btn layui-btn-normal layui-btn-small" style="line-height:20px">
+                        <i class="layui-icon">&#xe615;</i>
+                    </button>
+                    <div class="toolbar-search-input">
+                        <input type="text" id="keyWord" placeholder="关键字" autocomplete="off" class="layui-input" style="height:39px;width:250px">
+                    </div>
+                </div>
+                <table id="gridList" lay-filter="gridList" class="layui-table" lay-skin="line"></table>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+<!--内容模板-->
+<script id="statusTpl" type="text/html">
+     {{# if(d.Status == "OK"){ }}
+     <span class="label label-success label-sm">OK</span>
+    {{# } else { }}
+       <span  class="label label-red label-sm">NG</span>
+        <!-- 其他状态的处理，可以根据实际需求添加更多条件 -->
+    {{# } }}
+</script>
+
+<script id="selectTpl" type="text/html">
+     {{# if(d.RepairFlag == "1"){ }}
+     <span class="label label-success label-sm">是</span>
+    {{# } else { }}
+       <span  class="label label-dark label-sm">否</span>
+        <!-- 其他状态的处理，可以根据实际需求添加更多条件 -->
+    {{# } }}
+</script>
+
+<script type="text/javascript">
+    var paging;
+    layui.config({
+        base: parent._baseUrl
+    }).use(['paging', 'form', 'layer',"table"], function () {
+        var layer = parent.layer || layui.layer;
+        var form = layui.form;
+        var table = layui.table;
+
+        var laydate = layui.laydate;
+        // 日期范围 - 左右面板独立选择模式
+        laydate.render({
+            elem: '#ID-laydate-range',
+            range: ['#ID-laydate-start-date', '#ID-laydate-end-date']
+        });
+
+        paging = layui.paging();
+        $("#tableName").bindSelect({
+            type: "POST",
+            url: "/record/queryable/getTableList",
+            title: '请选择表格'
+        });
+        $("#toolbar").authorizeButton();
+        $('#btnSearch').click(initGrid);
+        $('#keyWord').bindEnterEvent(initGrid);
+    });
+    $("#tableName").on("select2:select", function (e) {
+        initGrid();
+    });
+    $('#queryDate').find('button').click(function (i, v) {
+        $(this).addClass('active');
+        $(this).siblings('button').removeClass('active');
+        initGrid();
+    });
+
+    function initGrid() {
+        if ($("#tableName").val() == "0") {
+            return
+        };
+        
+        var startDate = $('#ID-laydate-start-date').val();
+        var endDate = $('#ID-laydate-end-date').val();
+        var stime = Date.parse(new Date(startDate));
+        var etime = Date.parse(new Date(endDate));
+        var usedTime = etime - stime;
+        var days = Math.floor(usedTime / (24 * 3600 * 1000));
+        if (days > 90) {
+            $.layerMsg("日期间隔不能大于90天。", "warning");
+            return
+        }
+
+        var selectUrl = '/record/queryable/getrecordapilist';
+        if ($("#tableName").val() == "接口记录") {
+            selectUrl = '/record/queryable/getrecordapilist';
+        }
+
+        layui.table.render({
+            elem: '#gridList',
+            url: selectUrl, // 替换成实际的接口地址
+            where: {
+                keyWord: $("#keyWord").val(),
+                start: $('#ID-laydate-start-date').val(),
+                end: $('#ID-laydate-end-date').val(),
+            },
+            cols: [getCols($("#tableName").val())],
+            parseData: function (res) {
+                return {
+                    "code": res.code,
+                    "msg": res.msg,
+                    "count": res.count,
+                    "data": res.list,
+                };
+            },
+            page: true, // 开启表格默认分页
+            limit: 15, // 每页显示条数
+            limits:[15,30]
+        });
+    };
+
+    function getCols(condition) {
+        if (condition === "接口记录") {
+            return[
+                { field: 'Url', title: 'url' },
+                { field: 'RequestBody', title: '请求体' },
+                { field: 'ResponseBody', title: '响应体' },
+                { field: 'Elapsed', title: '耗时' },
+                { field: 'CreateTime', title: '时间',sort:true },
+             ];
+        }
+    }
+</script>

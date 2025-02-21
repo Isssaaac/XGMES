@@ -1,0 +1,154 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title></title>
+    <meta charset="utf-8">
+    <link rel="shortcut icon" type="image/ico" href="~/favicon.ico" />
+    <link rel="bookmark" type="image/ico" href="~/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <link href="~/Content/layui/css/layui.css" rel="stylesheet" />
+    <link href="~/Content/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/console.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/animate.css" rel="stylesheet" />
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+
+    <!--[if lt IE 9]>
+        <script src="/Content/jquery/jquery-1.9.1.min.js"></script>
+    <![endif]-->
+    <!--[if gte IE 9]><!-->
+    <script src="~/Content/jquery/jquery.min.js"></script>
+    <!--<![endif]-->
+    <!--[if lt IE 9]>
+    <script src="https://cdn.staticfile.org/html5shiv/r29/html5.min.js"></script>
+    <script src="https://cdn.staticfile.org/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <script src="~/Content/layui/layui.js"></script>
+    <script src="~/Content/select2/js/select2.min.js"></script>
+    <script src="~/Content/framework/js/global.js"></script>
+</head>
+<body>
+    <form id="form" class="layui-form" style="margin-top: 25px">
+        <div class="layui-form-item">
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">产品条码</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="ProductCode" id="ProductCode" lay-verify="required" placeholder="产品条码" autocomplete="off" class="layui-input" style="width: 250px">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">产品类型</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="ProductType" class="select2" id="ProductType" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+            <br>
+            
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">起点工位</label>
+                <div class="layui-input-inline">
+                   <select lay-ignore name="Start" class="select2" id="Start" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">起点工序</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="ProcessStart" class="select2" id="ProcessStart" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">终点工位</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="Target" class="select2" id="Target" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">终点工序</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="ProcessTarget" class="select2" id="ProcessTarget" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">区域</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="Region" class="select2" id="Region" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">NG标志</label>
+                <div class="layui-input-inline">
+                    <input type="checkbox" lay-skin="primary" name="Ng" id="Ng" value="true" title="NG标志">
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item" style="display: none">
+            <div class="layui-input-block">
+                <button id="btnSubmit" class="layui-btn" lay-submit lay-filter="add">提交</button>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        layui.use(['element', 'form', 'laydate', 'layer'], function () {
+            var form = layui.form;
+            var element = layui.element;
+            $("#ProductType").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTypeSelect?IsStation=1",
+                title: '请选择类型'
+            });
+
+            $("#Start").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=1",
+                title: '请选择起点'
+            });
+
+            $("#Target").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=1",
+                title: '请选择终点'
+            });
+
+            $("#Region").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=1",
+                title: '请选择区域'
+            });
+
+            $("#ProcessStart").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=2",
+                title: '请选择区域'
+            });
+
+            $("#ProcessTarget").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=2",
+                title: '请选择区域'
+            });
+
+            form.render();
+            form.on('submit(add)', function (form) {
+                $.formSubmit({
+                    url: "/param/agvtask/task",
+                    data: form.field
+                });
+            });
+        });
+    </script>
+</body>
+</html>

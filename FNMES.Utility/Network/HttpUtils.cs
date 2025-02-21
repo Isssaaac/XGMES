@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FNMES.Utility.Core;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -167,7 +168,7 @@ namespace FNMES.Utility.Network
             {
                 throw new ArgumentNullException("requestEncoding");
             }
-            HttpWebRequest request = null;
+             HttpWebRequest request = null;
             //如果是发送HTTPS请求  
             if (url.StartsWith("https", StringComparison.OrdinalIgnoreCase))
             {
@@ -182,6 +183,7 @@ namespace FNMES.Utility.Network
             request.CookieContainer = m_Cookie;
             request.Method = "POST";
             request.ContentType = contentType;
+            request.Headers.Add("Authorization", "09a2815ab6814ea3a87166d2bf866085");
 
             if (!string.IsNullOrEmpty(userAgent))
             {
@@ -202,11 +204,14 @@ namespace FNMES.Utility.Network
                 request.CookieContainer.Add(cookies);
             }
             //如果需要POST数据
-            byte[] data = requestEncoding.GetBytes(body);
-            using (Stream stream = request.GetRequestStream())
-            {
-                stream.Write(data, 0, data.Length);
+            if (!body.IsNullOrEmpty()) {
+                byte[] data = requestEncoding.GetBytes(body);
+                using (Stream stream = request.GetRequestStream())
+                {
+                    stream.Write(data, 0, data.Length);
+                }
             }
+            
             return request.GetResponse() as HttpWebResponse;
         }
 
@@ -374,7 +379,7 @@ namespace FNMES.Utility.Network
             }
             catch (Exception exp)
             {
-                return null;
+                 return null;
             }
         }
 

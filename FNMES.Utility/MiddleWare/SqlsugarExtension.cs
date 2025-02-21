@@ -50,16 +50,10 @@ namespace FNMES.Utility.MiddleWare
                 {
                     EntityService = (c, p) =>
                     {
-                        //// int?  decimal?这种 isnullable=true
                         if (c.PropertyType.IsGenericType && c.PropertyType.GetGenericTypeDefinition() == typeof(Nullable<>))
                         {
                             p.IsNullable = true;
                         }
-                        //高版C#写法 支持string?和string  
-                        //if (new NullabilityInfoContext().Create(c).WriteState is NullabilityState.Nullable)
-                        //{
-                        //    p.IsNullable = true;
-                        //}
                     }
                 }
             },

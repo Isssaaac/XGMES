@@ -6,7 +6,7 @@ namespace FNMES.Entity
 {
     public class BaseModelEntity
     {
-        [SugarColumn(ColumnName = "enableFlag")]
+        [SugarColumn(ColumnName = "enableFlag" , IsNullable = true)]
         public string EnableFlag { get; set; }
 
         //启用
@@ -25,34 +25,34 @@ namespace FNMES.Entity
         /// <summary>
         /// 排序码 
         ///</summary>
-        [SugarColumn(ColumnName = "sortCode")]
+        [SugarColumn(ColumnName = "sortCode", IsNullable = true)]
         public int? SortCode { get; set; }
         /// <summary>
         /// 备注 
         ///</summary>
-        [SugarColumn(ColumnName = "description")]
+        [SugarColumn(ColumnName = "description", IsNullable = true)]
         public string Description { get; set; }
         /// <summary>
         /// 创建人 
         ///</summary>
         [Newtonsoft.Json.JsonConverter(typeof(ValueToStringConverter))]
-        [SugarColumn(ColumnName = "createUser")]
+        [SugarColumn(ColumnName = "createUser", IsNullable = true)]
         public long CreateUserId { get; set; }
         /// <summary>
         /// 创建时间 
         ///</summary>
-        [SugarColumn(ColumnName = "createTime")]
+        [SugarColumn(ColumnName = "createTime", IsNullable = true)]
         public DateTime? CreateTime { get; set; }
         /// <summary>
         /// 修改人 
         ///</summary>
         [Newtonsoft.Json.JsonConverter(typeof(ValueToStringConverter))]
-        [SugarColumn(ColumnName = "modifyUser")]
+        [SugarColumn(ColumnName = "modifyUser", IsNullable = true)]
         public long ModifyUserId { get; set; }
         /// <summary>
         /// 修改时间 
         ///</summary>
-        [SugarColumn(ColumnName = "modifyTime")]
+        [SugarColumn(ColumnName = "modifyTime", IsNullable = true)]
         public DateTime? ModifyTime { get; set; }
 
         /// <summary>

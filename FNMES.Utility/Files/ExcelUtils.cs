@@ -231,7 +231,10 @@ namespace FNMES.Utility.Files
                             {
                                 propertyInfo.SetValue(model, Null2Empty(sheet.Cells[i, j].Value).ToInt32());
                             }
-
+                            if (propertyInfo.PropertyType == typeof(long))
+                            {
+                                propertyInfo.SetValue(model, ConvertHelper.ToInt64(Null2Empty(sheet.Cells[i, j].Value)));
+                            }
                         }
                     }
                     list.Add(model);

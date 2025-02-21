@@ -1,0 +1,22 @@
+﻿using FNMES.Entity.DTO.ApiData;
+using FNMES.Entity.Param;
+using FNMES.Utility.Core;
+using FNMES.WebUI.Logic.Base;
+using JinianNet.JNTemplate.Nodes;
+using SqlSugar;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+
+namespace FNMES.WebUI.Logic.Record
+{
+    public class GetWipCodesLogic : BaseLogic
+    {
+        public List<RecordWipCodes> GetList(int pageIndex, int pageSize, string keyWord, ref int totalCount, string index)
+        {
+            Expression<Func<RecordWipCodes, bool>>? express = !keyWord.IsNullOrEmpty() ?  (it => it.WipNo.Contains(keyWord)):null;
+            var ret = this.GetSplitTableList<RecordWipCodes>(pageIndex, pageSize, ref totalCount, index, express);
+            return ret;
+        }
+    }
+}

@@ -24,7 +24,7 @@ namespace FNMES.WebUI.Logic
         {
             lock (_lock)
             {
-                SimpleClient<SysLog> client = new SimpleClient<SysLog>(BaseLogic.GetInstance());
+                var client = BaseLogic.GetInstance();
                 SysLog log = new SysLog();
                 log.Id = SnowFlakeSingle.instance.NextId();
                 log.Type = type;
@@ -35,7 +35,8 @@ namespace FNMES.WebUI.Logic
 #endif
                 log.Message = message;
                 log.CreateTime = DateTime.Now;
-                client.Insert(log);
+                client.Insertable<SysLog>(log).SplitTable().ExecuteCommand();
+                //Insert(log);
             }
         }
 
@@ -58,7 +59,7 @@ namespace FNMES.WebUI.Logic
         public static void RunningInfo(string message)
         {
             LogHelper.Info(message);
-            //Log("Running", message);
+            Log("Running", message);
         }
 
 

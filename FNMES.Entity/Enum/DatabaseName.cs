@@ -14,6 +14,5 @@ namespace FNMES.Entity.Enum
         public const string Line3 = "3";
         public const string Line4 = "4";
         public const string Line5 = "5";
-     
     }
 }

@@ -21,6 +21,8 @@ using FNMES.Entity.Param;
 using FNMES.Entity.Sys;
 using System.IO;
 using System.ServiceModel.Channels;
+using FNMES.Entity.Record;
+using System.Linq.Expressions;
 
 namespace FNMES.WebUI.Logic.Base
 {
@@ -130,28 +132,7 @@ namespace FNMES.WebUI.Logic.Base
                     };
                     db.Aop.OnLogExecuting = (s, p) =>
                     {
-                        //没用，没数据
-                        //string message = s + "\r\n" + Db.Utilities.SerializeObject(p.ToDictionary(it => it.ParameterName, it => it.Value));
-                        //Logger.RunningInfo(s + "\r\n" +Db.Utilities.SerializeObject(p.ToDictionary(it => it.ParameterName, it => it.Value)));
-                        //Console.WriteLine(s + "\r\n" + Db.Utilities.SerializeObject(p.ToDictionary(it => it.ParameterName, it => it.Value)));
 
-                        //using (StreamWriter writer = new StreamWriter("D:\\LOG.txt", true)) // true 表示追加到文件末尾  
-                        //{
-                        //    writer.WriteLine($"{DateTime.Now}: {message}"); // 写入时间戳和消息  
-                        //}
-
-                        //if (GobalModel.SqlLogEnable)
-                        //{
-                        //    var _logger = ServiceLocator.Instance?.GetRequiredService<ILogger<SqlSugarClient>>();
-                        //StringBuilder sb = new StringBuilder();
-                        //sb.Append("执行SQL:" + s.ToString());
-                        //foreach (var i in p)
-                        //{
-                        //    sb.Append($"\r\n参数:{i.ParameterName},参数值:{i.Value}");
-                        //}
-                        //Console.WriteLine(sb.ToString());
-                        //    _logger?.LogInformation(sb.ToString());
-                        //}
                     };
                 });
                 return db;
@@ -231,49 +212,478 @@ namespace FNMES.WebUI.Logic.Base
             MyConnectionConFig sysConnection = AppSetting.sysConnection;
             try
             {
-                ISqlSugarClient db = GetInstance(sysConnection.ConfigId);
+                ISqlSugarClient db = GetInstance();
                 Type[] types ={
-                        typeof(SysPreSelectProduct),
+                        typeof(RecordStationTask),
+                        typeof(ParamApiSetting),
+                        typeof(RecordAgvTask),
+                        typeof(RecordApi),
+                        typeof(RecordEqptErrorInfo),
+                        typeof(RecordEqptStateInfo),
+                        typeof(RecordLoadedMaterial),
+                        typeof(RecordMaterialData),
+                        typeof(RecordResultData),
+                        typeof(RecordTranscodeCellCode),
+                        typeof(RecordWipIn),
+                        typeof(RecordWipCodes),
+                        typeof(RecordWipOut),
+                        typeof(RecordWipOutTestItem),
+                        typeof(RecordWipOutUsedMaterial),
+                        typeof(RecordWipRealInfo),
+                        typeof(ParamPLC),
+                        typeof(ParamPLCRegister),
+                        typeof(ParamRoute),
+                        typeof(ParamRecipe),
+                        typeof(ParamOrder),
+                        typeof(SysUser),
+                        typeof(SysRole),
+                        typeof(SysRoleAuthorize),
+                        //typeof(SysUserLogOn),
+                        typeof(SysPermission)
                      };
-                db.CodeFirst.SetStringDefaultLength(200).InitTables(types);
+                db.CodeFirst.SetStringDefaultLength(500).InitTables(types);
+                if (!db.Queryable<ParamApiSetting>().Any())
+                {
+                    ParamApiSetting model = new ParamApiSetting() { FactoryEnable = 1, AgvEnable = 1 };
+                    db.Insertable<ParamApiSetting>(model).ExecuteCommand();
+                }
             }
+            
             catch (Exception e)
             {
                 Logger.ErrorInfo($"初始化主数据库表{e.Message}");
             }
-            //初始化分库参数表
-            foreach (var item in AppSetting.lineConnections)
+        }
+        /**************************通用操作*********************************/
+        /// <summary>
+        /// 带分表表格查询,带时间
+        /// </summary>
+        /// <typeparam name="TTable"></typeparam>
+        /// <param name="pageIndex"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="keyWord"></param>
+        /// <param name="totalCount"></param>
+        /// <param name="index"></param>
+        /// <param name="epress"></param>
+        /// <returns></returns>
+        public List<TTable> GetSplitTableList<TTable>(int pageIndex, int pageSize, ref int totalCount, string index , Expression<Func<TTable, bool>>? express = null) where TTable : RecordBase
+        {
+            try
             {
-                try
+                DateTime today = DateTime.Today;
+                DateTime startTime = today;
+                DateTime endTime = today.AddDays(1);
+                var db = GetInstance();
+                ISugarQueryable<TTable> queryable = db.Queryable<TTable>();
+                if (!express.IsNullOrEmpty())
                 {
-                    ISqlSugarClient db = GetInstance(item.ConfigId);
-                    Type[] types ={
-                        typeof(FactoryStatus),//工厂MES状态
-                        typeof(ParamAlternativePartItem),//替换物料
-                        typeof(ParamAndon),//呼叫
-                        typeof(ParamEquipmentError),//设备异常
-                        typeof(ParamEquipmentStatus),//设备状态
-                        typeof(ParamEquipmentStopCode),//设备停机代码
-                        typeof(ParamEsopItem),//ESOP
-                        typeof(ParamItem),//工艺参数
-                        typeof(ParamOrder),//派工参数
-                        typeof(ParamPartItem),//物料清单
-                        typeof(ParamRecipe),//产品列表
-                        typeof(ParamRecipeItem),//各工位配方
-                        typeof(ParamStepItem),//各工步参数
-                        typeof(ParamUnitProcedure),
-                        typeof(ProcessBind),//绑定表
-                        typeof(ParamLocalRoute),//工艺路线
-                        typeof(ParamPlcRecipe),//PLC上传下载配方
-                     };
-                    //对未配置长度的字符串设置默认字符串长度
-                    db.CodeFirst.SetStringDefaultLength(200).InitTables(types);
+                    //keyword表达式
+                    queryable = queryable.Where(express);
                 }
-                catch (Exception e)
+                //查询当日
+                if (index == "1")
                 {
-                    Logger.ErrorInfo($"初始化线体{item.ConfigId}数据库表{ e.Message}");
+
                 }
+                //近7天
+                else if (index == "2")
+                {
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-6);
+                    endTime = today.AddDays(1);
+                }
+                //近1月
+                else if (index == "3")
+                {
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-29);
+                    endTime = today.AddDays(1);
+                }
+                //近3月
+                else if (index == "4")
+                {
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-91);
+                    endTime = today.AddDays(1);
+                }
+                queryable = queryable.SplitTable(startTime, endTime).Where(it => it.CreateTime >= startTime && it.CreateTime < endTime);
+                return queryable.OrderByDescending(it => it.Id).ToPageList(pageIndex, pageSize, ref totalCount);
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("查询记录失败", e);
+                return new List<TTable>();
             }
         }
+
+        //按照时间查询
+        public List<TTable> GetSplitTableList<TTable>(int pageIndex, int pageSize, ref int totalCount, DateTime start,DateTime end, Expression<Func<TTable, bool>>? express = null) where TTable : RecordBase
+        {
+            try
+            {
+                DateTime today = DateTime.Today;
+                DateTime startTime = start;
+                DateTime endTime = end;
+                var db = GetInstance();
+                ISugarQueryable<TTable> queryable = db.Queryable<TTable>();
+                if (!express.IsNullOrEmpty())
+                {
+                    //keyword表达式
+                    queryable = queryable.Where(express);
+                }
+                queryable = queryable.SplitTable(startTime, endTime).Where(it => it.CreateTime >= startTime && it.CreateTime < endTime);
+                return queryable.OrderByDescending(it => it.Id).ToPageList(pageIndex, pageSize, ref totalCount);
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("查询记录失败", e);
+                return new List<TTable>();
+            }
+        }
+
+        /// <summary>
+        /// 按照时间分表的表格插入
+        /// </summary>
+        /// <typeparam name="TTable"></typeparam>
+        /// <param name="models"></param>
+        /// <returns></returns>
+        public int InsertSplitTableList<TTable>(List<TTable> models) where TTable : RecordBase
+        {
+            try
+            {
+                var db = GetInstance();
+                //是否能生效
+                foreach (var model in models)
+                {
+                    model.Id = SnowFlakeSingle.Instance.NextId();
+                    model.CreateTime = DateTime.Now;
+                }
+                var ret = db.Insertable(models).SplitTable().ExecuteCommand();
+                return ret;
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo($"上传批量数据失败", e);
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// ID在这里面定
+        /// </summary>
+        /// <typeparam name="TTable"></typeparam>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public int InsertSplitTableRow<TTable>(TTable model) where TTable : RecordBase ,new()
+        {
+            try
+            {
+                var db = GetInstance();
+                model.Id = SnowFlakeSingle.Instance.NextId();
+                model.CreateTime = DateTime.Now;
+                var ret = db.Insertable(model).SplitTable().ExecuteCommand();
+                return ret;
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo($"上传单条数据失败", e);
+                return -1;
+            }
+        }
+
+        public int InsertSplitTableRow<TTable>(TTable model,out long Id) where TTable : RecordBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                model.Id = SnowFlakeSingle.Instance.NextId();
+                Id = model.Id;
+                model.CreateTime = DateTime.Now;
+                var ret = db.Insertable(model).SplitTable().ExecuteCommand();
+                return ret;
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo($"上传单条数据失败", e);
+                Id = -1;
+                return -1;
+            }
+        }
+
+        public List<TTable> GetTableList<TTable>(int pageIndex, int pageSize, ref int totalCount, string index, Expression<Func<TTable, bool>>? express = null) where TTable : ParamBase
+        {
+            try
+            {
+                DateTime today = DateTime.Today;
+                DateTime startTime = today;
+                DateTime endTime = today.AddDays(1);
+                var db = GetInstance();
+                ISugarQueryable<TTable> queryable = db.Queryable<TTable>();
+                if (!express.IsNullOrEmpty())
+                {
+                    //keyword表达式
+                    queryable = queryable.Where(express);
+                }
+                //查询当日
+                if (index == "1")
+                {
+
+                }
+                //近7天
+                else if (index == "2")
+                {
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-6);
+                    endTime = today.AddDays(1);
+                }
+                //近1月
+                else if (index == "3")
+                {
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-29);
+                    endTime = today.AddDays(1);
+                }
+                //近3月
+                else if (index == "4")
+                {
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-91);
+                    endTime = today.AddDays(1);
+                }
+                queryable = queryable.Where(it => it.CreateTime >= startTime && it.CreateTime < endTime);
+                return queryable.OrderByDescending(it => it.Id).ToPageList(pageIndex, pageSize, ref totalCount);
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("查询记录失败", e);
+                return new List<TTable>();
+            }
+        }
+
+        //无日期查找，用于显示参数表格显示在网页
+        public List<TTable> GetTableList<TTable>(int pageIndex, int pageSize, ref int totalCount, Expression<Func<TTable, bool>>? express = null) where TTable : ParamBase
+        {
+            try
+            {
+                var db = GetInstance();
+                ISugarQueryable<TTable> queryable = db.Queryable<TTable>();
+                return queryable.OrderByDescending(it => it.Id).ToPageList(pageIndex, pageSize, ref totalCount);
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("查询记录失败", e);
+                return new List<TTable>();
+            }
+        }
+
+        /// <summary>
+        /// 无分表的表格插入多个
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="models"></param>
+        /// <returns></returns>
+        public int InsertTableList<T>(List<T> models) where T : ParamBase , new()
+        {
+            try
+            {
+                var db = GetInstance();
+                //是否能生效
+                foreach (var model in models)
+                {
+                    model.CreateTime = DateTime.Now;
+                }
+                var ret = db.Insertable(models).ExecuteCommand();
+                return ret;
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo($"上传失败", e);
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 无分表的表格插入单个
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="models"></param>
+        /// <returns></returns>
+        public int InsertTableRow<T>(T model) where T : ParamBase ,new ()
+        {
+            try
+            {
+                var db = GetInstance();
+                //model.Id = SnowFlakeSingle.Instance.NextId();
+                model.CreateTime = DateTime.Now;
+                var ret = db.Insertable(model).ExecuteCommand();
+                return ret;
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo($"上传单个数据失败", e);
+                return -1;
+            }
+        }
+
+        
+
+        /// <summary>
+        /// 无分表表格更新
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public int UpdateTable<T>(T model) where T : ParamBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                return db.Updateable(model).ExecuteCommand();
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("更新出错", e);
+                return -1;
+            }
+        }
+
+        public int UpdateTable<T>(List<T> model) where T : ParamBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                return db.Updateable(model).ExecuteCommand();
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("更新出错", e);
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 分表表格更新
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public int UpdateSplitTable<T>(T model) where T : RecordBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                return db.Updateable(model).SplitTable(tabs=>tabs.Take(3)).ExecuteCommand();
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("更新出错", e);
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 无分表表格删除
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public int DeleteTableRowByID<T>(string primaryKey) where T : ParamBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                return db.Deleteable<T>(it=>it.Id == long.Parse(primaryKey)).ExecuteCommand();
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("删除单行出错", e);
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 无分表表格删除
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public int DeleteSplitTableRowByID<T>(string primaryKey) where T : RecordBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                return db.Deleteable<T>(it => it.Id == long.Parse(primaryKey)).SplitTable(tabs => tabs.Take(3)).ExecuteCommand();
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("删除单行出错", e);
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public T GetTableRowByID<T>(string primaryKey) where T : ParamBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                return db.Queryable<T>().Where(it => it.Id == long.Parse(primaryKey)).First();
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("删除单行出错", e);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public T GetSplitTableRowByID<T>(string primaryKey) where T : RecordBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                return db.Queryable<T>().SplitTable(tabs=>tabs.Take(3)).Where(it => it.Id == long.Parse(primaryKey)).First();
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("删除单行出错", e);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 获取ParamPLC表格数据
+        /// </summary>
+        /// <param name="configId"></param>
+        /// <returns></returns>
+        public List<T> GetTableList<T>() where T : ParamBase, new()
+        {
+            try
+            {
+                var db = GetInstance();
+                //业务逻辑强制走主库
+                var paramlist = db.MasterQueryable<T>().OrderBy(it => it.Id, OrderByType.Desc).ToList();
+                return paramlist;
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo("查询P出错", e);
+                return null;
+            }
+        }
+
+
+
+
     }
 }

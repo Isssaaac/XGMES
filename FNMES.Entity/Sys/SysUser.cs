@@ -20,18 +20,18 @@ namespace FNMES.Entity.Sys
         /// <summary>
         /// 卡号 
         ///</summary>
-         [SugarColumn(ColumnName="cardNo"    )]
+         [SugarColumn(ColumnName="cardNo" , IsNullable = true)]
          public string CardNo { get; set; }
         /// <summary>
         /// 用户名 
         ///</summary>
-         [SugarColumn(ColumnName="userNo"    )]
+         [SugarColumn(ColumnName="userNo" , IsNullable = true)]
          public string UserNo { get; set; }
        
         /// <summary>
         /// 用户名 
         ///</summary>
-         [SugarColumn(ColumnName="name"    )]
+         [SugarColumn(ColumnName="name"  , IsNullable = true)]
          public string Name { get; set; }
 
         [SugarColumn(IsIgnore = true)]

@@ -48,16 +48,23 @@ namespace FNMES.WebUI.Logic.Sys
 
         public List<SysPermission> GetList(long userId)
         {
-            var db = GetInstance();
-            Db.BeginTran();
-            List<long> permissionIdList = db.Queryable<SysUserRoleRelation, SysRoleAuthorize, SysPermission>((A, B, C) => new object[] {
-                      JoinType.Left,A.RoleId == B.RoleId,
-                      JoinType.Left,C.Id == B.ModuleId,
-                    })
-                .Where((A, B, C) => A.UserId == userId && C.EnableFlag == "1")
-                .Select((A, B, C) => C.Id).ToList();
-            Db.CommitTran();
-            return db.MasterQueryable<SysPermission>().Where(it => permissionIdList.Contains(it.Id)).OrderBy(it => it.SortCode).ToList();
+            try
+            {
+                var db = GetInstance();
+                //Db.BeginTran();
+                List<long> permissionIdList = db.Queryable<SysUserRoleRelation, SysRoleAuthorize, SysPermission>((A, B, C) => new object[] {
+                          JoinType.Left,A.RoleId == B.RoleId,
+                          JoinType.Left,C.Id == B.ModuleId,
+                        })
+                    .Where((A, B, C) => A.UserId == userId && C.EnableFlag == "1")
+                    .Select((A, B, C) => C.Id).ToList();
+                Db.CommitTran();
+                return db.MasterQueryable<SysPermission>().Where(it => permissionIdList.Contains(it.Id)).OrderBy(it => it.SortCode).ToList();
+            }
+            catch (Exception ex) {
+                Logger.ErrorInfo("获取权限异常", ex);
+                return new List<SysPermission>();
+            }
         }
 
 
@@ -69,8 +76,10 @@ namespace FNMES.WebUI.Logic.Sys
             {
                 return db.MasterQueryable<SysPermission>().OrderBy(it => it.SortCode).ToPageList(pageIndex, pageSize, ref totalCount);
             }
-            
-            return db.MasterQueryable<SysPermission>().Where(it => it.Name.Contains(keyWord) || it.EnCode.Contains(keyWord)).OrderBy(it => it.SortCode).ToPageList(pageIndex, pageSize, ref totalCount);
+            long Id = db.MasterQueryable<SysPermission>().Where(it => it.Name.Contains(keyWord)).Select(it => it.Id).First();
+
+            //return db.MasterQueryable<SysPermission>().Where(it => it.Name.Contains(keyWord) || it.EnCode.Contains(keyWord)).OrderBy(it => it.SortCode).ToPageList(pageIndex, pageSize, ref totalCount);
+            return db.MasterQueryable<SysPermission>().Where(it => it.Name.Contains(keyWord) || it.ParentId == Id).OrderBy(it => it.SortCode).ToPageList(pageIndex, pageSize, ref totalCount);
         }
 
         public int Delete(params string[] primaryKeys)
@@ -79,7 +88,7 @@ namespace FNMES.WebUI.Logic.Sys
             try
             {
                 Logger.RunningInfo(primaryKeys.ToJson());
-                Db.BeginTran();
+                //Db.BeginTran();
                 //删除权限与角色的对应关系。
                 db.Deleteable<SysPermission>().Where((it) => primaryKeys.Contains(it.Id.ToString())).ExecuteCommand();
                 db.Deleteable<SysRoleAuthorize>().Where((it) => primaryKeys.Contains(it.ModuleId.ToString())).ExecuteCommand();
@@ -115,8 +124,16 @@ namespace FNMES.WebUI.Logic.Sys
 
         public List<SysPermission> GetList()
         {
-            var db = GetInstance();
-            return db.MasterQueryable<SysPermission>().OrderBy(it => it.SortCode).ToList();
+            try
+            {
+                var db = GetInstance();
+                return db.MasterQueryable<SysPermission>().OrderBy(it => it.SortCode).ToList();
+            }
+            catch (Exception ex)
+            {
+                Logger.ErrorInfo("获取权限异常", ex);
+                return new List<SysPermission>();
+            }
         }
 
         public SysPermission Get(long primaryKey = 0)

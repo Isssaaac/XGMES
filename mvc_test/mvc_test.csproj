@@ -10,9 +10,11 @@
   <ItemGroup>
     <PackageReference Include="log4net" Version="2.0.14" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="RabbitMQ.Client" Version="7.1.1" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\FNMES.Entity\FNMES.Entity.csproj" />
     <ProjectReference Include="..\FNMES.Utility\FNMES.Utility.csproj" />
   </ItemGroup>
 

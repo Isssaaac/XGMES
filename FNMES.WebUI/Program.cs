@@ -33,6 +33,16 @@ using UEditorNetCore;
 using SoapCore.Extensibility;
 using Microsoft.AspNetCore.StaticFiles;
 using System.Threading.Tasks;
+using FNMES.Utility.PLC;
+
+using FNMES.WebUI.Logic.Param;
+using FNMES.WebUI.Logic.Sys;
+using FNMES.WebUI.Logic.Base;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using FNMES.Entity.Param;
+using Org.BouncyCastle.Asn1.Mozilla;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddCommandLine(args);
@@ -46,6 +56,7 @@ builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder =>
 {
     builder.Services.AddModule(containerBuilder, builder.Configuration);
 });
+
 builder.Services.Configure<FormOptions>(options =>
 {
     options.MultipartBodyLengthLimit = long.MaxValue;
@@ -54,7 +65,6 @@ builder.Services.Configure<FormOptions>(options =>
 });
 builder.Services.Configure<KestrelServerOptions>(options =>
 {
-    //options.AllowSynchronousIO = true;
     options.Limits.MaxRequestBodySize = 50 * 1024 * 1024; // 50M
     options.Limits.MaxConcurrentConnections = 100;
     options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(60);
@@ -73,9 +83,6 @@ builder.Services.Configure<StaticFileOptions>(options =>
     };
 });
 
-
-
-//加了缓存？
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -99,30 +106,26 @@ builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation().AddJsonO
 {
     o.JsonSerializerOptions.PropertyNamingPolicy = null;
 });
-//
+
+//这里进行初始化,但是要到run的时候，才会执行
 builder.Services.AddHostedService<BackgroundServices>();
+
 //
 builder.Services.AddUEditorService("Configs/ueditor.json");
 //设置雪花ID的WorkId,每台必须不一样。
 SnowFlakeSingle.WorkId = AppSetting.WorkId;
 
-//services.AddRazorPages();
-//注册Swagger生成器，定义一个和多个Swagger 文档
+//注册Swagger生成器，定义一个和多个Swagger文档
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        // {ApiName} 定义成全局变量，方便修改
         Version = "v1",
         Title = "My API"
     });
     //在接口类、方法标记属性 [HiddenApi]，可以阻止【Swagger文档】生成 
     c.DocumentFilter<HiddenApiFilter>();
     c.OrderActionsBy(o => o.RelativePath);
-    //var basePath = System.AppDomain.CurrentDomain.BaseDirectory;//获取应用程序所在目录（绝对，不受工作目录影响，建议采用此方法获取路径）
-    //var xmlPath = Path.Combine(basePath, "FNMES.WebUI.Core.xml");
-    //if (File.Exists(xmlPath))//避免没有该文件时报错
-    //    c.IncludeXmlComments(xmlPath);
 });
 
 builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
@@ -130,8 +133,7 @@ builder.Services.TryAddSingleton<WebServiceContract>();
 
 var app = builder.Build();
 MyHttpContext.ServiceProvider = app.Services;
-//app.UseDeveloperExceptionPage();
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment()||true)
 {
     app.UseDeveloperExceptionPage();
 }
@@ -152,11 +154,8 @@ app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "My API v1");
 });
+
 app.UseHttpsRedirection();
-
-//为了IIS添加
-//app.UseDefaultFiles();
-
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
@@ -164,5 +163,6 @@ app.UseEndpoints(endpoints =>
 {
     endpoints.MapControllers();
 });
-app.Run();
 
+
+app.Run();

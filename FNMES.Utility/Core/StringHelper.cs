@@ -281,6 +281,7 @@ namespace FNMES.Utility.Core
                 return true;
             return false;
         }
+
         /// <summary>
         /// 判断对象是否为空，为空返回true
         /// </summary>

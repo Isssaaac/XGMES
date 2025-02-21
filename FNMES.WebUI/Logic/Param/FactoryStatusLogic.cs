@@ -7,13 +7,11 @@ namespace FNMES.WebUI.Logic.Param
 {
     public class FactoryStatusLogic : BaseLogic
     {
-
-
         public int Insert(FactoryStatus model)
         {
             try
             {
-                var db = GetInstance(model.ConfigId);
+                var db = GetInstance();
                 model.Id = SnowFlakeSingle.Instance.NextId();
                 model.CreateTime = DateTime.Now;
                 return db.Insertable<FactoryStatus>(model).ExecuteCommand();

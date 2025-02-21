@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace FNMES.Entity.DTO.ApiParam
-{
+{   
     //与工厂MES交互时传递的参数数据
     [DataContract]
     public class BaseParam

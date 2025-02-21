@@ -9,7 +9,7 @@ namespace FNMES.Entity.Param
     ///</summary>
     public class CopyAble
     {
-       
+        //不要拷贝
         public CopyAble CopyField(params object[] sources)     //把源数据字段复制到本体  
         {
             foreach (var source in sources)

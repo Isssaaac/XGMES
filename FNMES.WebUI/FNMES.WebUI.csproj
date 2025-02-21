@@ -27,8 +27,64 @@
 		<None Include="Reports\**">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<Compile Remove="Areas\Record\Views\OutStation\Index1.cshtml.cs" />
-		<Content Remove="Areas\Record\Views\OutStation\Index1.cshtml" />
+		<Compile Remove="Areas\Param\Views\Andon\**" />
+		<Compile Remove="Areas\Param\Views\PreEquipment\**" />
+		<Compile Remove="Areas\Param\Views\Product\**" />
+		<Compile Remove="Areas\Param\Views\Repair\**" />
+		<Compile Remove="Areas\Param\Views\Status\**" />
+		<Compile Remove="Areas\Param\Views\Stop\**" />
+		<Compile Remove="Areas\Param\Views\UnitProcedure\**" />
+		<Compile Remove="Areas\Sys\Views\Equipment\**" />
+		<Compile Remove="Areas\Sys\Views\Line\**" />
+		<Compile Remove="Models\**" />
+		<Content Remove="Areas\Param\Views\Andon\**" />
+		<Content Remove="Areas\Param\Views\PreEquipment\**" />
+		<Content Remove="Areas\Param\Views\Product\**" />
+		<Content Remove="Areas\Param\Views\Repair\**" />
+		<Content Remove="Areas\Param\Views\Status\**" />
+		<Content Remove="Areas\Param\Views\Stop\**" />
+		<Content Remove="Areas\Param\Views\UnitProcedure\**" />
+		<Content Remove="Areas\Sys\Views\Equipment\**" />
+		<Content Remove="Areas\Sys\Views\Line\**" />
+		<Content Remove="Models\**" />
+		<EmbeddedResource Remove="Areas\Param\Views\Andon\**" />
+		<EmbeddedResource Remove="Areas\Param\Views\PreEquipment\**" />
+		<EmbeddedResource Remove="Areas\Param\Views\Product\**" />
+		<EmbeddedResource Remove="Areas\Param\Views\Repair\**" />
+		<EmbeddedResource Remove="Areas\Param\Views\Status\**" />
+		<EmbeddedResource Remove="Areas\Param\Views\Stop\**" />
+		<EmbeddedResource Remove="Areas\Param\Views\UnitProcedure\**" />
+		<EmbeddedResource Remove="Areas\Sys\Views\Equipment\**" />
+		<EmbeddedResource Remove="Areas\Sys\Views\Line\**" />
+		<EmbeddedResource Remove="Models\**" />
+		<None Remove="Areas\Param\Views\Andon\**" />
+		<None Remove="Areas\Param\Views\PreEquipment\**" />
+		<None Remove="Areas\Param\Views\Product\**" />
+		<None Remove="Areas\Param\Views\Repair\**" />
+		<None Remove="Areas\Param\Views\Status\**" />
+		<None Remove="Areas\Param\Views\Stop\**" />
+		<None Remove="Areas\Param\Views\UnitProcedure\**" />
+		<None Remove="Areas\Sys\Views\Equipment\**" />
+		<None Remove="Areas\Sys\Views\Line\**" />
+		<None Remove="Models\**" />
+		<Compile Remove="Areas\Param\Controllers\ErrorController.cs" />
+		<Compile Remove="Areas\Param\Controllers\EsopController.cs" />
+		<Compile Remove="Areas\Param\Controllers\ParamRouteController.cs" />
+		<Compile Remove="Areas\Param\Controllers\PreEquipmentController.cs" />
+		<Compile Remove="Areas\Param\Controllers\ProductController.cs" />
+		<Compile Remove="Areas\Param\Controllers\RepairController.cs" />
+		<Compile Remove="Areas\Param\Controllers\StatusController.cs" />
+		<Compile Remove="Areas\Param\Controllers\StopController.cs" />
+		<Compile Remove="Areas\Param\Controllers\TESTController.cs" />
+		<Compile Remove="Areas\Param\Controllers\UnitProcedureController.cs" />
+		<Compile Remove="Areas\Sys\Controllers\EquipmentController.cs" />
+		<Compile Remove="Areas\Sys\Controllers\LineController.cs" />
+		<Compile Remove="Logic\Param\FactoryStatusLogic.cs" />
+		<Compile Remove="Logic\Sys\SysEquipmentLogic.cs" />
+		<Content Remove="Areas\Param\Views\AgvTask\staticlibstatus.cshtml" />
+		<Content Remove="Areas\Param\Views\Recipe\modify.cshtml" />
+		<Content Remove="Areas\Param\Views\Recipe\Step.cshtml" />
+		<Content Remove="Areas\Param\Views\Route\Form.cshtml" />
 		<Content Remove="wwwroot\Content\jquery\jquery-3.6.0.min.js" />
 		<Content Remove="wwwroot\Content\PDFjs\htmlpage.html" />
 
@@ -60,5 +116,38 @@
 			<UserProperties />
 		</VisualStudio>
 	</ProjectExtensions>
+
+
+	<ItemGroup>
+	  <UpToDateCheckInput Remove="Areas\Param\Views\PLCRegister\write.cshtml" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <_ContentIncludedByDefault Remove="Areas\Param\Views\PLCRegister\batch.cshtml" />
+	  <_ContentIncludedByDefault Remove="Areas\Param\Views\PLCRegister\positionadd.cshtml" />
+	  <_ContentIncludedByDefault Remove="Areas\Param\Views\PLCRegister\write.cshtml" />
+	  <_ContentIncludedByDefault Remove="Areas\Param\Views\Recipe\modify.cshtml" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <None Include="Areas\Param\Views\Recipe\modify.cshtml" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <UpToDateCheckInput Remove="Areas\Param\Views\PLCRegister\positionadd.cshtml" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <UpToDateCheckInput Remove="Areas\Param\Views\PLCRegister\batch.cshtml" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <UpToDateCheckInput Remove="Areas\Param\Views\Recipe\modify.cshtml" />
+	</ItemGroup>
 
 </Project>

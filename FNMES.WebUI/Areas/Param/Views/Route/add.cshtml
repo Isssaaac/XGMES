@@ -1,0 +1,158 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>添加工序</title>
+    <link href="~/Content/layui/css/layui.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/console.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/animate.css" rel="stylesheet" />
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/select2/css/select2.css" rel="stylesheet" />
+    <!--[if lt IE 9]>
+        <script src="/Content/jquery/jquery-1.9.1.min.js"></script>
+    <![endif]-->
+    <!--[if gte IE 9]><!-->
+    <script src="~/Content/jquery/jquery-3.6.0.min.js"></script>
+    <!--<![endif]-->
+    <!--[if lt IE 9]>
+    <script src="https://cdn.staticfile.org/html5shiv/r29/html5.min.js"></script>
+    <script src="https://cdn.staticfile.org/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <script src="~/Content/layui/layui.js"></script>
+    <script src="~/Content/select2/js/select2.min.js"></script>
+    <script src="~/Content/framework/js/global.js"></script>
+</head>
+<body>
+    <form id="form" class="layui-form" style="margin-top: 25px">
+        <div class="layui-form-item">
+            <input type="hidden" name="Id" id="Id" />
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">配方名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="RecipeName" id="RecipeName" lay-verify="required" placeholder="配方名称" autocomplete="off" class="layui-input" readonly>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">顺序号</label>
+                <div class="layui-input-inline">
+                    <input type="number" value="0" name="Step" id="Step" lay-verify="required" placeholder="顺序号" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">工序名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="ProcessName" id="ProcessName" lay-verify="required" placeholder="工序名称" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">工序编码</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="ProcessCode" id="ProcessCode" lay-verify="required" placeholder="工序名称" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">工位名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="StationName" id="StationName" lay-verify="required" placeholder="位置名称" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">工位编码</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="StationCode" id="StationCode" lay-verify="required" placeholder="位置编码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">工位类型</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="StationType" class="select2" id="StationType"  lay-verify="required"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">位置编码</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="PositionCode" id="PositionCode" lay-verify="required" placeholder="组" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">寄存器名称</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="RegisterName" id="RegisterName" lay-verify="required" placeholder="寄存器名称" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">PLC工序编号</label>
+                <div class="layui-input-inline">
+                    <input type="number" name="ProcessPlcCode" value="0" id="ProcessPlcCode" lay-verify="required" placeholder="PLC工序编号" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">光栅编号</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="CurtainCode" id="CurtainCode" lay-verify="required" placeholder="光栅编号" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">光栅超时</label>
+                <div class="layui-input-inline">
+                    <input type="number" name="CurtainTimeOut" id="CurtainTimeOut" lay-verify="required" placeholder="光栅编号" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">NG工位编码</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="NgStationCode" id="NgStationCode" lay-verify="required" placeholder="NG工位编码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item" style="display: none">
+            <div class="layui-input-block">
+                <button id="btnSubmit" class="layui-btn" lay-submit lay-filter="add">提交</button>
+            </div>
+        </div>
+    </form>
+
+    <script src="~/Content/jquery/jquery.md5.js"></script>
+    <script>
+        layui.use(['element', 'form', 'laydate', 'layer'], function () {
+            var form = layui.form;
+            var element = layui.element;
+            var recipe = $.getQueryString("recipe");
+
+            $("#StationType").bindSelect({
+                type: "POST",
+                url: "/param/route/getPositionTypeEnum",
+                title: '请选择线体'
+            });
+            form.render();
+            $("#RecipeName").val(recipe);
+            form.on('submit(add)', function (form) {
+                $.formSubmit({
+                    url: "/param/route/add",
+                    data: form.field
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,155 @@
+﻿
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title></title>
+    <meta charset="utf-8">
+    <link rel="shortcut icon" type="image/ico" href="~/favicon.ico" />
+    <link rel="bookmark" type="image/ico" href="~/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <link href="~/Content/layui/css/layui.css" rel="stylesheet" />
+    <link href="~/Content/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/console.css" rel="stylesheet" />
+    <link href="~/Content/framework/css/animate.css" rel="stylesheet" />
+    <link href="~/Content/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+
+    <!--[if lt IE 9]>
+        <script src="/Content/jquery/jquery-1.9.1.min.js"></script>
+    <![endif]-->
+    <!--[if gte IE 9]><!-->
+    <script src="~/Content/jquery/jquery.min.js"></script>
+    <!--<![endif]-->
+    <!--[if lt IE 9]>
+    <script src="https:cdn.staticfile.org/html5shiv/r29/html5.min.js"></script>
+    <script src="https:cdn.staticfile.org/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <script src="~/Content/layui/layui.js"></script>
+    <script src="~/Content/select2/js/select2.min.js"></script>
+    <script src="~/Content/framework/js/global.js"></script>
+</head>
+<body>
+    <form id="form" class="layui-form" style="margin-top: 25px">
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">产品条码</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="ProductCode" id="ProductCode" lay-verify="required" placeholder="产品条码" autocomplete="off" class="layui-input" style="width: 250px">
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label label-required">产品类型</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="ProductType" class="select2" id="ProductType" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">位置类型</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="PointType" class="select2" id="PointType" style="width: 250px;height: 30px;"></select>
+                </div>
+            </div>
+            <br></br>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">当前工位编码</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="StationCode" class="select2" id="StationCode" style="width: 250px;height: 30px;"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">当前工序编码</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="ProcessCode" class="select2" id="ProcessCode" style="width: 250px;height: 30px;"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">下一个工位编码</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="NextStationCode" class="select2" id="NextStationCode" style="width: 250px;height: 30px;"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">下一个工序编码</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name="NextProcessCode" class="select2" id="NextProcessCode" style="width: 250px;height: 30px;"></select>
+                </div>
+            </div>
+
+            <div class="layui-inline">
+                <label class="layui-form-label">NG标志</label>
+                <div class="layui-input-inline">
+                    <input type="checkbox" lay-skin="primary" name="Ng" id="Ng" value="true" title="NG标志">
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-form-item" style="display: none">
+            <div class="layui-input-block">
+                <button id="btnSubmit" class="layui-btn" lay-submit lay-filter="add">提交</button>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        layui.use(['element', 'form', 'laydate', 'layer'], function () {
+            var form = layui.form;
+            var element = layui.element;
+            $("#ProductType").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTypeSelect?IsStation=1",
+                title: '请选择类型'
+            });
+
+            $("#StationCode").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=1",
+                title: '请选择工位编码'
+            });
+
+            $("#ProcessCode").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=1",
+                title: '请选择工序编码'
+            });
+
+            $("#NextStationCode").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=1",
+                title: '请选择下一个工位编码'
+            });
+
+            $("#NextProcessCode").bindSelect({
+                type: "POST",
+                url: "/param/agvtask/getListTreeSelect?IsStation=2",
+                title: '请选择下一个工序编码'
+            });
+
+            $("#PointType").bindSelect({
+                type: "POST",
+                url: "/param/stationtask/getPointTypeList",
+                title: '请选择位置类型'
+            });
+
+            form.render();
+            form.on('submit(add)', function (form) {
+                $.formSubmit({
+                    url: "/param/stationtask/task",
+                    data: form.field
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

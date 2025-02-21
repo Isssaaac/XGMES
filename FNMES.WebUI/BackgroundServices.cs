@@ -3,6 +3,7 @@ using FNMES.Entity.DTO.ApiParam;
 using FNMES.Entity.Param;
 using FNMES.Utility.Core;
 using FNMES.Utility.Network;
+using FNMES.Utility.PLC;
 using FNMES.WebUI.API;
 using FNMES.WebUI.Logic;
 using FNMES.WebUI.Logic.Base;
@@ -12,8 +13,10 @@ using Microsoft.Extensions.Hosting;
 using SqlSugar;
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using FNMES.WebUI.Logic.Record;
 
 namespace FNMES.WebUI
 {
@@ -22,118 +25,148 @@ namespace FNMES.WebUI
     {
         private Timer _timer;
         private SysLineLogic sysLineLogic;
-        private FactoryStatusLogic factoryLogic;
+
+        private ParamPLCLogic paramPLCLogic;
+        private ParamPLCRegisterLogic paramPLCRegisterLogic;
+        private AgvTaskLogic agvTaskLogic;
+
+
         /// <summary>
         /// 启动任务
         /// </summary>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public Task StartAsync(CancellationToken cancellationToken)
+        public async Task StartAsync(CancellationToken cancellationToken)
         {
-            //日志配置 
+            
+            //日志配置
             Utility.Logs.LogHelper.Init(File.ReadAllText(Utility.Extension.MyEnvironment.RootPath("Configs/log4net.config")));
             Logger.RunningInfo("日志框架初始化");
-            //初始化表
+
             sysLineLogic = new SysLineLogic();
-            factoryLogic = new FactoryStatusLogic();
-
             BaseLogic baseLogic = new BaseLogic();
+            //初始化表
             baseLogic.InitAllTable();
-            
-            if (AppSetting.WorkId == 1)
-            {
-                _timer = new Timer(DoHeartbeat, null, TimeSpan.Zero, TimeSpan.FromSeconds(10));
-            }
-            return Task.CompletedTask;
-        }
 
-        private void DoHeartbeat(object state)
-        {
-            System.Collections.Generic.List<Entity.Sys.SysLine> sysLines = sysLineLogic.GetList();
-            
-            foreach (var item in sysLines)
+            var paramPLCLogic = new ParamPLCLogic();
+            var paramPLCRegisterLogic = new ParamPLCRegisterLogic();
+            var paramRecipeLogic = new ParamRecipeLogic();
+
+            var stationtask = new RecordStationTaskLogic();
+            agvTaskLogic = new AgvTaskLogic();
+
+            var plcs = paramPLCLogic.Get();
+            plcs.Select(it => it.Name).ToList();
+
+            foreach (var plcPara in plcs)
             {
-                if (item.IsEnabled)
+                if (!plcPara.Name.IsNullOrEmpty() && int.TryParse(plcPara.Port, out int port))
                 {
-                    FactoryStatus status = GetStatus(item.ConfigId);
-                    HeartbeatParam param = new()
+                    Logger.RunningInfo($"添加名称:{plcPara.Name},IP:{plcPara.IP},端口:{plcPara.Port}");
+                    var Parameter = new OmronFinsTCPPara(plcPara.Name, plcPara.IP, port, 2000);
+                    var plcRegisterList = paramPLCRegisterLogic.GetList(plcPara.Name);
+                    foreach (var register in plcRegisterList)
                     {
-                        productionLine = item.EnCode,
-                        ipAddress = "10.11.13.4",
-                        sourceSys = "GD-111"
-                    };
-                    string ret = APIMethod.Call(Url.HeartbeatUrl, param, item.ConfigId,true);
-                    RetMessage<object> retMessage = ret.IsNullOrEmpty() ? null : ret.ToObject<RetMessage<object>>();
-                    //没有响应，根据状态当前状态处理，
-                    if (retMessage == null || retMessage.messageType != "S")
-                    {
-                        if (status.Status == 1 && status.Retry < 3)
+                        if (int.TryParse(register.Length, out int value))
                         {
-                            status.Retry++;
-                            factoryLogic.Update(status);
-                        }
-                        else if (status.Status == 1 && status.Retry == 3)
-                        {
-                            factoryLogic.Insert(new FactoryStatus()
-                            {
-                                Id = SnowFlakeSingle.instance.NextId(),
-                                Status = 0,
-                                ConfigId = item.ConfigId,
-                                CreateTime = DateTime.Now,
-                                Retry = 0
-                            });
-                        }
-                        else if (status.Status == 0)
-                        {
-                            //之前没连上，什么都不用做
+                            Parameter.AddMemory(register.Name, register.Register, RegisterType.Int16, value, string.Empty);
                         }
                     }
-                    else if (retMessage.messageType == "S")
-                    {
-                        if (status.Status == 0 && status.Retry < 3)
-                        {
-                            status.Retry++;
-                            factoryLogic.Update(status);
-                        }
-                        else if (status.Status == 0 && status.Retry == 3)
-                        {
-                            factoryLogic.Insert(new FactoryStatus()
-                            {
-                                Id = SnowFlakeSingle.instance.NextId(),
-                                Status = 1,
-                                ConfigId = item.ConfigId,
-                                CreateTime = DateTime.Now,
-                                Retry = 0
-                            });
-                            //todo此处需要异步处理离线接口程序。
-                        }
-                        else if (status.Status == 1)
-                        {
-                            //之前已连上，什么都不用做
-                        }
-                    } 
+                    var plc = new OmronFinsTCPPLC();
+                    plc.Para = Parameter;
+                    PLCManager.AddPLC(plc);
                 }
             }
-        }
-        private FactoryStatus GetStatus(string configId)
-        {
-            FactoryStatus status = factoryLogic.Get(configId);
-            if (status == null)
+            //此处会等待所有都完成
+            PLCManager.OpenningAllDone();
+            Logger.RunningInfo($"PLC初始化完成");
+            PLCManager.startTask();
+            //Logger.RunningInfo($"PLC开启任务");
+
+            //这里添加了配方，配方目前有:G01/G02/S06
+            var types = paramRecipeLogic.GetTableList<ParamRecipe>();
+            foreach (var type in types)
             {
-                status = new FactoryStatus()
-                {
-                    Id = SnowFlakeSingle.instance.NextId(),
-                    Status = 0,
-                    ConfigId= configId,
-                    CreateTime = DateTime.Now,
-                    Retry = 0
-                };
-                factoryLogic.Insert(status);
+                PLCManager.AddTypes(type.Name, type.PlcCode);
             }
-            status.ConfigId = configId;
-            return status;
+            stationtask.startAgvTaskDispatcher();
+            if (AppSetting.WorkId == 1)
+            {
+                //_timer = new Timer(DoHeartbeat, null, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+            }
+            //return Task.CompletedTask;
         }
+
+        //private void DoHeartbeat(object state)
+        //{
+            
+        //    System.Collections.Generic.List<Entity.Sys.SysLine> sysLines = sysLineLogic.GetList();
+            
+        //    foreach (var item in sysLines)
+        //    {
+        //        if (item.IsEnabled)
+        //        {
+        //            FactoryStatus status = GetStatus(item.ConfigId);
+        //            HeartbeatParam param = new()
+        //            {
+        //                productionLine = item.EnCode,
+        //                ipAddress = "10.11.13.4",
+        //                sourceSys = "GD-111"
+        //            };
+        //            string ret = APIMethod.Call(Url.GetServieNameUrl, param,true);
+        //            RetMessage<object> retMessage = ret.IsNullOrEmpty() ? null : ret.ToObject<RetMessage<object>>();
+        //            //没有响应，根据状态当前状态处理，
+        //            if (retMessage == null || retMessage.messageType != "S")
+        //            {
+        //                if (status.Status == 1 && status.Retry < 3)
+        //                {
+        //                    status.Retry++;
+        //                    factoryLogic.Update(status);
+        //                }
+        //                else if (status.Status == 1 && status.Retry == 3)
+        //                {
+        //                    factoryLogic.Insert(new FactoryStatus()
+        //                    {
+        //                        Id = SnowFlakeSingle.instance.NextId(),
+        //                        Status = 0,
+        //                        ConfigId = item.ConfigId,
+        //                        CreateTime = DateTime.Now,
+        //                        Retry = 0
+        //                    });
+        //                }
+        //                else if (status.Status == 0)
+        //                {
+        //                    //之前没连上，什么都不用做
+        //                }
+        //            }
+        //            else if (retMessage.messageType == "S")
+        //            {
+        //                if (status.Status == 0 && status.Retry < 3)
+        //                {
+        //                    status.Retry++;
+        //                    factoryLogic.Update(status);
+        //                }
+        //                else if (status.Status == 0 && status.Retry == 3)
+        //                {
+        //                    factoryLogic.Insert(new FactoryStatus()
+        //                    {
+        //                        Id = SnowFlakeSingle.instance.NextId(),
+        //                        Status = 1,
+        //                        ConfigId = item.ConfigId,
+        //                        CreateTime = DateTime.Now,
+        //                        Retry = 0
+        //                    });
+        //                    //todo此处需要异步处理离线接口程序。
+        //                }
+        //                else if (status.Status == 1)
+        //                {
+        //                    //之前已连上，什么都不用做
+        //                }
+        //            } 
+        //        }
+        //    }
+        //}
 
         /// <summary>
         /// 停止任务
@@ -149,8 +182,10 @@ namespace FNMES.WebUI
         }
 
         public void Dispose()
+        
         {
             _timer?.Dispose();
         }
+
     }
 }

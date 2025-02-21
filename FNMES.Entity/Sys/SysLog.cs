@@ -7,35 +7,38 @@ namespace FNMES.Entity.Sys
     /// <summary>
     /// 
     ///</summary>
-    [SugarTable("Sys_Log")]
+    [SplitTable(SplitType.Month)]
+    [SugarTable("Sys_Log_{year}{month}{day}")]
+    [SugarIndex("index_SysLog_CreateTime", nameof(SysLog.CreateTime), OrderByType.Asc)]
     public class SysLog
     {
         /// <summary>
         ///  
         ///</summary>
         [Newtonsoft.Json.JsonConverter(typeof(ValueToStringConverter))]
-        [SugarColumn(ColumnName="id" ,IsPrimaryKey = true   )]
+        [SugarColumn(ColumnName= "Id", IsPrimaryKey = true   )]
          public long Id { get; set; }
         /// <summary>
         ///  
         ///</summary>
-         [SugarColumn(ColumnName="type"    )]
+         [SugarColumn(ColumnName= "Type")]
          public string Type { get; set; }
         /// <summary>
         ///  
         ///</summary>
-         [SugarColumn(ColumnName="threadId"    )]
+         [SugarColumn(ColumnName= "ThreadId")]
          public int? ThreadId { get; set; }
 
         /// <summary>
         ///  
         ///</summary>
-        [SugarColumn(ColumnName = "message", ColumnDataType = StaticConfig.CodeFirst_BigString, IsNullable = true)]
+        [SugarColumn(ColumnName = "Message", ColumnDataType = StaticConfig.CodeFirst_BigString, IsNullable = true)]
          public string Message { get; set; }
         /// <summary>
         ///  
         ///</summary>
-         [SugarColumn(ColumnName="createTime"    )]
+        [SplitField]
+        [SugarColumn(ColumnName= "CreateTime")]
          public DateTime? CreateTime { get; set; }
     }
 }

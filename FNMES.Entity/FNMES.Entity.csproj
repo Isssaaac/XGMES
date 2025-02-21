@@ -3,6 +3,14 @@
 		<TargetFrameworks>net6.0;net472</TargetFrameworks>
 	</PropertyGroup>
 	<ItemGroup>
+	  <Compile Remove="Param\CopyAble.cs" />
+	  <Compile Remove="Param\RecordAgvTask.cs" />
+	  <Compile Remove="Record\BaseRecod.cs" />
+	  <Compile Remove="Sys\SysEquipment.cs" />
+	  <Compile Remove="Sys\SysPLC.cs" />
+	  <Compile Remove="Sys\SysPreSelectProduct.cs" />
+	</ItemGroup>
+	<ItemGroup>
 	  <ProjectReference Include="..\FNMES.Utility\FNMES.Utility.csproj" />
 	</ItemGroup> 
 

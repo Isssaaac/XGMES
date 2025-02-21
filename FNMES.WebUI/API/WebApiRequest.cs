@@ -8,7 +8,13 @@ using System.Threading.Tasks;
 
 namespace FNMES.Utility.Network
 {
-
+    /*<div class="layui-inline">
+                <label class="layui-form-label label-required">产品类型</label>
+                <div class="layui-input-inline">
+                    <select lay-ignore name = "productType" class="select2" id="productType" style="width: 250px;height: 30px;" lay-verify="required"></select>
+                </div>
+            </div>
+    */
     /// <summary>
     /// 本框架通信使用
     /// </summary>
@@ -60,7 +66,7 @@ namespace FNMES.Utility.Network
                 return null;
             }
         }
-        public static string DoPostJson(string url, object data, int? timeout = 20000) 
+        public static string DoPostJson(string url, object data, int? timeout = 3000) 
         {
             try
             {
@@ -75,7 +81,7 @@ namespace FNMES.Utility.Network
             }
         }
 
-        public static string DoPostJsonData(string url, string jsonData, int? timeout = 10000)
+        public static string DoPostJsonData(string url, string jsonData, int? timeout = 3000)
         {
             try
             {
@@ -98,7 +104,7 @@ namespace FNMES.Utility.Network
 
 
     [DataContract]
-    public class RetMessage<T> where T : new()
+    public class RetMessage<T> 
     {
         
         [DataMember]
@@ -107,6 +113,12 @@ namespace FNMES.Utility.Network
         public string message { get; set; }
         [DataMember]
         public T data { get; set; }
+        public RetMessage()
+        {
+            data = default(T);
+            messageType = "";
+            message = "";
+        }
 
         public RetMessage( T data,string messageType = "", string message = "")
         {
@@ -114,13 +126,18 @@ namespace FNMES.Utility.Network
             this.message = message;
             this.data = data;
         }
-        public RetMessage() { 
-            this.data = new T();
+
+        public RetMessage<T> ErrorMessage(string message)
+        {
+            this.messageType = RetCode.Error;
+            this.message = message;
+            return this;
         }
-
-        
+        //public RetMessage() 
+        //{ 
+        //    this.data = new T();
+        //}
     }
-
 
     public class RetCode
     {
@@ -128,7 +145,5 @@ namespace FNMES.Utility.Network
         public const string Error = "E";
         public const string Ng = "N";   //产品NG
         public const string Repair = "R";
-        //空箱体直接在人工扫码的时候确认，通过交互传递给PLC让其执行动作逻辑
-
     }
 }

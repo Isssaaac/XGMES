@@ -80,7 +80,7 @@ namespace FNMES.WebUI.Logic.Sys
             var db = GetInstance();
             try
             {
-                Db.BeginTran();
+                //Db.BeginTran();
                 ////新增用户基本信息。
                 model.Id = SnowFlakeSingle.Instance.NextId();
                 model.EnableFlag = "1";
@@ -158,7 +158,7 @@ namespace FNMES.WebUI.Logic.Sys
             var db = GetInstance();
             try
             {
-                Db.BeginTran();
+                //Db.BeginTran();
                 ////新增用户基本信息。
                 model.Id = SnowFlakeSingle.instance.NextId();
                 model.EnableFlag = "Y";
@@ -317,7 +317,7 @@ namespace FNMES.WebUI.Logic.Sys
             var db = GetInstance();
             try
             {
-                Db.BeginTran();
+                //Db.BeginTran();
                 model.ModifyUserId = opereateUser;
                 model.ModifyTime = DateTime.Now;
                 int row = db.Updateable<SysUser>(model).UpdateColumns(it => new
@@ -375,7 +375,7 @@ namespace FNMES.WebUI.Logic.Sys
             var db = GetInstance();
             try
             {
-                Db.BeginTran();
+                //Db.BeginTran();
                 model.ModifyUserId = opereateUser;
                 model.ModifyTime = DateTime.Now;
                 int row = db.Updateable<SysUser>(model).UpdateColumns(it => new

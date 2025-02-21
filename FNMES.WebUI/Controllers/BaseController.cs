@@ -65,10 +65,10 @@ namespace FNMES.WebUI.Controllers
             return AppResult<T>(RetCode.error, message, data);
         }*/
 
-        protected ActionResult AppResult<T>(string code, string message, T data) where T : new() 
-        {
-            return Content(new RetMessage<T> { messageType = code, message = message, data = data }.ToJson());
-        }
+        //protected ActionResult AppResult<T>(string code, string message, T data) 
+        //{
+        //    return Content(new RetMessage<T> { messageType = code, message = message, data = data }.ToJson());
+        //}
         #endregion
     }
 }

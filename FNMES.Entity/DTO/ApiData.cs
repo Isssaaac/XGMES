@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Org.BouncyCastle.Bcpg;
+using SqlSugar;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Serialization;
@@ -6,10 +8,461 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 
+//工厂mes的DTO
 namespace FNMES.Entity.DTO.ApiData
 {
+    public class StringParam
+    {
+        public string Data;
+    }
+    public class StringListParam
+    {
+        public List<string> Data;
+    }
+    //上料验证接口参数
+    public class CheckLoadedMaterialParam
+    {
+        public string StationCode;
+        public string LineCode;
+        public string ProcessCode;
+        public string WipNo;
+        public string OrderNo;
+        public string ProductSpec;
+        public List<MaterialOfCheck> MaterialList;
+    }
+    public class MaterialOfCheck
+    {
+        public string MaterialCode;
+        public string MaterialSn;
+        public string FeederNo;
+    }
 
-   //与工厂MES交互时获取的数据
+    //上料验证接口Data返回
+    public class OutCheckLoadedMaterialDTO
+    {
+        public int StepNo;                             //工步编号
+        public string MaterialSn;                      //物料SN码/批次码
+        public string MaterialCode;                    //
+        public bool IsOk;
+        public string MsgCode;
+        public string MsgDesc;
+        public string MaterialName;
+        public string MaterialType;
+        public string TraceType;
+        public OutCheckLoadedMaterialBP180DTO WipAB;
+    }
+
+    public class OutCheckLoadedMaterialBP180DTO
+    {
+        public string WipNoType;
+        public string WipNoA;
+        public string WipNoExA;
+        public int QaStateA;
+        public string QaRemarkA;
+        public int QaStateB;
+        public string QaRemarkB;
+        public int UnionQaState;
+        public string UnionQaRemark;
+    }
+
+    //上传在制品用料数据
+    public class SendMaterialDataParam
+    {
+        public string StationCode;
+        public string ProcessCode;
+        public string LineCode;
+        public string WipNo;
+        public string OrderNo;
+        public List<UsedMaterialDTO> MaterialDatas; 
+    }
+    public class UsedMaterialDTO
+    {
+        public int StepNo;
+        public string MaterialSn;
+        public string MaterialCode;
+        public decimal MaterialQty;
+        public string Remark1;
+        public string Remark2;
+        public string Remark3;
+    }
+    //申请在制品编号
+    public class GetWipCodesParam
+    {
+        public string StationCode;
+        public string ProcessCode;
+        public string LineCode;
+        public string OrderNo;
+        public int CodeNum;
+        public string ProductSpec;
+    }
+
+    //发送在制品进站
+    public class SendWipInParam
+    {
+        public string StationCode;
+        public string LineCode;
+        public string ProcessCode;
+        public string WipNo;
+        public string TrayNo;
+        public string EqptNo;
+        public DateTime StartTime;
+        public string UserId;
+        public string OrderNo;
+        public int OnTrayQty;
+        public bool IsDebug;
+        public string ProductSpec;
+    }
+    public class OutSendWipInDTO
+    {
+        public string OrderNo;
+        public string OrderState;
+        public string OrderType;
+        public string WipNo;
+        public string QaStatus;
+        public string ProcessCode;
+        public string LineCode;
+        public string ProductCode;
+        public string ProductName;
+        public string ProductSpec;
+        public string WipNoEx;
+        public string TrayNo;
+        public string OnTrayWips;
+        public string OpActionCode;
+        public string OpMark;
+        public string WipNoType;
+    }
+    //发送在制品出站
+    public class SendWipOutParam
+    {
+        public string StationCode;
+        public string LineCode;
+        public string ProcessCode;
+        public string OrderNo;
+        public string WipNo;
+        public string TrayNo;
+        public string EqptNo;
+        public DateTime EndTime;
+        public float UserdTime;
+        public string UserId;
+        public string QaStatus;
+        public string QaRemark;
+        public int OnTrayQty;
+        public string ShiftUser;
+        public string ShiftCode;
+        public DateTime ShiftDate;
+        public List<TestItemDTO> ResultDatas;
+        public List<UsedMaterialDTO> MaterialDatas;
+    }
+    public class TestItemDTO 
+    {
+        public string ItemName;
+        public string ItemParamName;
+        public string ItemParamValue;
+        public string ItemParamUnit;
+        public string ItemParamLimit;
+        public DateTime ItemParamTime;
+        public string ItemParamCond;
+        public string ItemAppName;
+        public string ItemParamResult;
+        public string ItemParamResultDesc;
+        public string ItemParamLimitDown;
+        public string ItemParamLimitUp;
+        public string ChildWipNo;
+    }
+    //上传在制品结果数据
+    public class SendResultDataParam
+    {
+        public string StationCode;
+        public string ProcessCode;
+        public string LineCode;
+        public string WipNo;
+        public string OrderNo;
+        public List<TestItemDTO> ResultDatas;
+    }
+    //发送设备报警信息
+    public class SendEqptErrorInfoParam
+    {
+        public List<EqptErrorDTO> DataList;
+    }
+    public class EqptErrorDTO
+    {
+        public string StationCode;
+        public string LineCode;
+        public string EqptNo;
+        public DateTime ErrorTime;
+        public int ErrorState;
+        public string ErrorCode;
+        public string ErrorDesc;
+    }
+    //发送设备状态信息
+    public class SendEqptStateInfoParam
+    {
+        public List<EqptStateDTO> DataList;
+    }
+
+    public class EqptStateDTO
+    {
+        public string StationCode;
+        public string LineCode;
+        public string EqptNo;
+        public DateTime EqptTime;
+        public string EqptState;
+        public string EqptReason;
+        //public string ErrorCode;
+        //public string ErrorDesc;
+    }
+    //获取在制品实时信息
+    public class GetWipRealInfoParam
+    {
+        public string WipNo;
+    }
+    
+    public class MesRet
+    {
+        public string Code;
+        public string Message;
+        public string Data;
+    }
+
+    public class OutGetWipRealInfoDTO
+    {
+        public string WipNo;
+        public string WipNoEx;
+        public string StationCode;
+        public string ProcessCode;
+        public string LineCode;
+        public string OrderNo;
+        public string WipGrade;
+        public string WipClassify;
+        public int WipQaStatus;
+        public string TrayNo;
+        public int WipPtX;
+        public int WipPtY;
+        public int WipPtZ;
+    }
+
+    //电芯转码
+    public class TranscodeCellInfoParam
+    {
+        public string LineCode;
+        public string CellCodes;
+    }
+
+    public class OutTranscodeCellCode
+    {
+        public OutTranscodeCellCode() {
+            TranscodeCellCodes = new List<TranscodeCellCode>();
+        }
+        public List<TranscodeCellCode> TranscodeCellCodes;
+    }
+    public class TranscodeCellCode
+    {
+        public string CellCode;
+        public string Transcode;
+    }
+    //获取工单列表
+    public class GetWorkOrderListParam
+    {
+        public string StationCode;
+        public string LineCode;
+        public string ProcessCode;
+        public List<int> States;
+        public List<string> OrderNos;
+    }
+    
+    public class OrderDTO
+    {
+        public string OrderNo;
+        public string PlanNo;
+        public int OrderSort;
+        public int OrderState;
+        public int OrderType;
+        public decimal PlanQty;
+        public decimal FinishQty;
+        public decimal OnLineQty;
+        public string ProductCode;
+        public string ProductName;
+        public string ProductSpec;
+        public string LineCode;
+        public DateTime PlanTime;
+        public string Remark;
+    }
+
+
+    /*************************************/
+    //WMS->agv：任务下发(静置库)
+    public class AgvStaticLibTaskDeliverParam
+    {
+        //任务号
+        public string taskId { get; set; }
+        //产品条码
+        public string productCode { get; set; }
+        //产品类型
+        //1、当callType为2，且产品类型不为空的情况下，静置库优先楚这个类型的产品
+        //2、当callType为1，必须对产品类型赋值，告知静置库产品类型，例如上层电芯，托盘等等
+        public string productType { get; set; }
+        //工位地址，上料和下料的工位实际上是固定的，因为是一进一出
+        public string stationCode { get; set; }
+        //1.下料（线体-静置库）
+        //2.上料（所有产品时间顺序）
+        public string callType { get; set; }
+        //当callType等于1的时候必送(分钟)
+        public string sitDuration { get; set; }
+    }
+
+    //单机->线体mes：webservices任务下发,包含了起点和终点的工序(非静置库)
+    //工序和工位是多对多的关系，但是工位和工序结合起来是一对一的
+    public class AgvTaskDeliverParamEx
+    {
+        //任务号
+        public string taskId { get; set; }
+        //产品条码
+        public string productCode { get; set; }
+        //类型
+        public string productType { get; set; }
+
+        //工位起点
+        public string start { get; set; }
+        //工位终点
+        public string target { get; set; }
+
+        //区域
+        public string region { get; set; }
+
+        //工序起点
+        public string processStart { get; set; }
+        //工序终点
+        public string processTarget { get; set; }
+        //ng标志，1ng，0正常
+        public string ng { set; get; }
+    }
+
+    //WMS->AGV：任务下发(非静置库)
+    public class AgvTaskDeliverParam
+    {
+        //任务号
+        public string taskId { get; set; }
+        //产品条码
+        public string productCode { get; set; }
+        //类型
+        public string productType { get; set; }
+        //起点
+        public string start { get; set; }
+        //终点
+        public string target { get; set; }
+        //区域
+        public string region { get; set; }
+        //ng，1ng，0正常
+        public string ng { get; set; }
+    }
+    //AGV-->WMS：任务下发反馈(非静置库)
+    public class TaskReportParam
+    {
+        //执行任务的Agv编码
+        public string agvCode;
+        //起点
+        public string start;
+        //终点
+        public string target;
+        //任务id
+        public string taskId;
+        //任务状态
+        public int taskStatus;
+        //任务类型
+        public string taskType;
+        //时间戳
+        public string timestamp;
+    }
+
+    public class StationTaskParam
+    {
+        //条码
+        public string ProductCode { get; set; }
+        //产品类型
+        public string ProductType { get; set; }
+        //位置类型
+        public string PointType { get; set; }
+        //当前工位编码
+        public string StationCode { get; set; }
+        //当前工序编码
+        public string ProcessCode { get; set; }
+        //下一个工位编码
+        public string NextStationCode { get; set; }
+        //下一个工序编码
+        public string NextProcessCode { get; set; }
+        //Ng
+        public string Ng { get; set; }
+    }
+
+    public class AskTargetParam
+    {
+        //任务号
+        public string taskId { get; set; }
+        //产品条码
+        public string productCode { get; set; }
+        //指当前物料的类型
+        public string productType { get; set; }
+        //起点
+        public string start { get; set; }
+        //区域点
+        public string region { get; set; }
+    }
+    //光栅安全请求
+    public class AskCurtainParam
+    {
+        public string gratingNo { get; set; }
+        public string accessType { get; set; }
+        public string peripheralsId { get; set; }
+    }
+    //光栅安全请求反馈
+    public class AskCurtainFeedbackParam
+    {
+        public string gratingNo;
+        public string status;
+        public string reason;
+        public string peripheralsId;
+    }
+
+    //agv交互返回
+    public class AgvRet
+    {
+        //结果
+        public string Result;
+        //Code:0-任务创建成功，非 0-任务创建失败
+        public string Code;
+        //错误信息
+        public string Msg;
+        //Agvjson数据
+        public string Data;
+        //PRIMARYKEY
+        public string DataEx;
+
+        public AgvRet(bool result, string Msg, string Data,string DataEx="")
+        {
+            Result = result ? "0" : "-1";
+            Code = result ? "0" : "-1";
+            this.Msg = Msg;
+            this.Data = Data;
+            this.DataEx = DataEx;
+        }
+        public AgvRet()
+        {
+            Result = "-1";
+            Code = "-1";
+        }
+    }
+
+    //public class AgvRetEx : AgvRet
+    //{
+    //    public string DataEx;
+
+    //    public AgvRetEx()
+    //    {
+    //        Result = "-1";
+    //        Code = "=1";
+    //    }
+    //}
+    /*************************************************/
     public class LoginData
     {
         public string operatorName { get; set; }
@@ -17,485 +470,9 @@ namespace FNMES.Entity.DTO.ApiData
         public List<string> operatorRoleCode {  get; set; }
     }
 
-    public class GetOrderData
-    {
-        // 工单信息列表
-        public List<WorkOrder> workOrderList { get; set; }
-
-    }
-    //工单字段
-    public class WorkOrder
-    {
-        // 派工单号
-        public string taskOrderNumber { get; set; }
-
-        // 产品物料号
-        public string productPartNo { get; set; }
-
-        // 产品物料描述
-        public string productDescription { get; set; }
-
-        // 数量
-        public string planQty { get; set; }
-
-        // 单位
-        public string uom { get; set; }
-
-        // 计划开始时间
-        public DateTime planStartTime { get; set; }
-
-        // 计划结束时间
-        public DateTime planEndTime { get; set; }
-
-        public string packCellGear { get; set; }
-    }
-        
-
-    public class GetRecipeData
-    {
-        // 产品物料号
-        public string productPartNo { get; set; }
-
-        // 产品物料描述
-        public string productDescription { get; set; }
-
-        // sap客户项目号
-        public string sapCustomerProjNo { get; set; }
-
-        // BOM编码
-        public string bomNo { get; set; }
-
-        // BOM名称
-        public string bomDescription { get; set; }
-
-        // BOM版本（PLM的BOM版本）
-        public string bomVersion { get; set; }
-
-        // 工艺配置名称
-        public string processConfigName { get; set; }
-
-        // 工艺路线编码
-        public string routeNo { get; set; }
-
-        // 工艺路线名称
-        public string routeName { get; set; }
-
-        // 工艺路线版本
-        public string routeVersion { get; set; }
-
-        // 工艺配置
-        public List<ProcessParamItem> processParamItems { get; set; }
-
-        
-
-        // 配方，工序有配方的情况只有5中情况：电芯匀浆配方、电芯分档配方、电芯抽检分容配方、pack模块配方、PACK堆叠焊接配方
-        //public List<RecipeItem> recipeItems { get; set; }
-    }
-
-    public class ProcessParamItem
-    {
-        // 工序编码
-        public string stationCode { get; set; }
-
-        // 工序名称
-        public string stationName { get; set; }
-
-        // 工段：前段，中段，后段
-        public string section { get; set; }
-
-        // 下一站工序编码
-        public string nextStationCode { get; set; }
-
-        // 是否首道工序
-        public string isFirstStation { get; set; }
-
-        // 节拍，后段需要，单位秒
-        public string productionBeat { get; set; }
-
-        // 过站限制：进站校验、出站校验、进出站都校验、都不校验
-        public string passStationRestriction { get; set; }
-
-        
-
-        // 工艺参数，可以到小工位下的工步
-        public List<ParamItem> paramList { get; set; }
-
-        // ESOP到小工位
-        public List<EsopItem> esopList { get; set; }
-
-        // bom物料可以到小工位下的工步
-        public List<PartItem> partList { get; set; }
-
-        // 工步列表，仅PACK后段(组装段)需要，PACK前段和中段不需要
-        public List<StepItem> stepList { get; set; }
-    }
-    public class ParamItem
-    {
-        // 工步编码（可选）
-        public string stepNo { get; set; }
-
-        // 小工位
-        public string smallStationCode { get; set; }
-        // 工步名称（可选）
-        public string stepName { get; set; }
-
-        // 顺序号，工步之间的（可选）
-        public string No { get; set; }
-
-        // 工艺参数编码（操作类型编码）
-        public string paramCode { get; set; }
-
-        // 工艺参数名称（操作类型名称）
-        public string paramName { get; set; }
-
-        // 工艺描述
-        public string processDesc { get; set; }
-
-        // 参数分类：产品参数、过程参数、设备预设参数（工艺参数）
-        public string paramClassification { get; set; }
-
-        // 判定类型：数据收集、相机判定、设备判定、取标准值、取上下限判定、取下限判定、取上限判定、无需判定
-        public string decisionType { get; set; }
-
-        // 参数类型：定性（字符串）：选择定性，选项1-不需要，选项2-不需要，设定值-需要；定量（数值型）：标准值，上限，下限。
-        public string paramType { get; set; }
-
-        // 工艺参数标准值，针对定量类型的
-        public string standValue { get; set; }
-
-        // 工艺参数最大值，针对定量类型的
-        public string maxValue { get; set; }
-
-        // 工艺参数最小值，针对定量类型的
-        public string minValue { get; set; }
-
-        // 针对定性的设定值
-        public string setValue { get; set; }
-
-        // 工厂MES是否二次校验
-        public string isDoubleCheck { get; set; }
-
-        // 单位
-        public string uom { get; set; }
-    }
-
-    public class EsopItem
-    {
-        // 小工位
-        public string smallStationCode { get; set; }
-        // SOP文件存储在文件服务器URL路径
-        public string filePath { get; set; }
-
-        // 顺序号（有多本时）
-        public string No { get; set; }
-
-        // 开始页码
-        public string startPageNo { get; set; }
-
-        // 结束页码
-        public string endPageNo { get; set; }
-    }
-
-    public class PartItem
-    {
-        // 小工位
-        public string smallStationCode { get; set; }
-        // 工步编码（可选）
-        public string stepNo { get; set; }
-
-        // 工步名称（可选）
-        public string stepName { get; set; }
-
-        // 顺序号（可选）
-        public string No { get; set; }
-
-        // 物料编码
-        public string partNumber { get; set; }
-
-        // 物料描述
-        public string partDescription { get; set; }
-
-        // 物料版本
-        public string partVersion { get; set; }
-
-        // 数量
-        public string partQty { get; set; }
-
-        // 单位
-        public string uom { get; set; }
-
-        // 是否判定保质期（是，否）
-        public string isShelfLife { get; set; }
-
-        //保质期天数
-        public string shelfLifeDays { get; set; }
-
-        // 替代物料
-        public List<AlternativePartItem> alternativePartList { get; set; }
-    }
-    [DataContract]
-    public class AlternativePartItem
-    {
-        [DataMember]
-        // 物料编码
-        public string partNumber { get; set; }
-        [DataMember]
-        // 物料描述
-        public string partDescription { get; set; }
-        [DataMember]
-        // 物料版本
-        public string partVersion { get; set; }
-        [DataMember]
-        // 物料类型
-        public string partType { get; set; }
-        [DataMember]
-        // 数量
-        public string partQty { get; set; }
-        [DataMember]
-        // 替代料比例（和原物料的比例）
-        public string partRate { get; set; }
-        [DataMember]
-        // 单位
-        public string uom { get; set; }
-
-        // 是否判定保质期（是，否）
-        public string isShelfLife { get; set; }
-
-        //保质期天数
-        public string shelfLifeDays { get; set; }
-    }
-
-    public class StepItem
-    {
-        // 小工位
-        public string smallStationCode { get; set; }
-        // 工步编号
-        public string stepNo { get; set; }
-
-        // 工步名称
-        public string stepName { get; set; }
-
-        // 顺序号
-        public string No { get; set; }
-
-        // 工步描述
-        public string stepDesc { get; set; }
-
-        // 操作
-        public string operation { get; set; }
-
-        // 标识
-        public string identity { get; set; }
-    }
-
-    
-
-   
-    //配方相关
-    public class RecipeItem
-    {
-        // 工序
-        public string bigStationCode { get; set; }
-
-        // 小工位（可选）
-        public string stationCode { get; set; }
-
-        // 电芯分档配方结构体
-        public List<Dictionary<string, string>> classificationRecipeList { get; set; }
-
-        // 电芯抽检分容配方结构体
-        public List<Dictionary<string, string>> partialVolumeRecipeList { get; set; }
-
-        // pack模块配方结构体
-        public List<PackModuleRecipeItem> packModuleRecipeList { get; set; }
-
-        // PACK堆叠焊接配方结构体
-        public List<PackStackWeldingRecipeItem> packStackWeldingRecipeList { get; set; }
-    }
-
-    public class PackModuleRecipeItem
-    {
-        // 类型代码：(模块填写：A1,B1,B2,C1,D1,E1,电芯填写：CQ1-不折弯,CQ2-正极折弯,CQ3负极折弯)
-        public string moduleTypeCode { get; set; }
-
-        // 是否贴泡棉：A1,B1,C1,D1,E1为Y(需要贴泡棉),B2,D2为N(不需要贴泡棉)
-        public string isFoamPatch { get; set; }
-
-        // 折耳极性：CQ1为N(无需折弯),CQ2为Z(正极折弯),CQ3为F(负极折弯)
-        public string foldingPolarity { get; set; }
-
-        // 极耳焊接
-        public List<PoleEarWeldingItem> poleEarWelding { get; set; }
-
-        // 备注
-        public string remarks { get; set; }
-    }
-
-    public class PoleEarWeldingItem
-    {
-        // 电芯类型
-        public string batteryType { get; set; }
-
-        // 电芯档位
-        public string batteryGear { get; set; }
-    }
-
-    public class PackStackWeldingRecipeItem
-    {
-        // 行号，数字
-        public string lineNo { get; set; }
-
-        // 列号，数字
-        public string columnNo { get; set; }
-
-        // 层数，数字
-        public string layerNo { get; set; }
-
-        // 模块类型
-        public string moduleType { get; set; }
-
-        // NTC位置：温感线位置：前、中、后、空
-        public string ntcPosition { get; set; }
-
-        // 方向：横向、纵向
-        public string direction { get; set; }
-
-        // 极性
-        public string polarity { get; set; }
-
-        // 备注
-        public string remarks { get; set; }
-    }
-
-
-
-
-    public class GetLabelData
-    {
-        // Pack内控码/Reess码
-        public string codeContent { get; set; }
-    }
-    [DataContract]
-    public class InStationData
-    {
-        [DataMember]
-        // 校验结果(OK-通过,NG-失败)
-        public string result { get; set; }
-        [DataMember]
-        // 校验失败原因
-        public string errorReason { get; set; }
-        [DataMember]
-        // 质量参数（A020工序工厂MES反馈电芯质量数据）
-        public List<QualityParam> qualityParams { get; set; }
-    }
-    [DataContract]
-    public class QualityParam
-    {
-
-        [DataMember]
-        public string paramCode { get; set; }
-        // 参数名称
-        [DataMember]
-        public string paramName { get; set; }
-
-        // 参数值
-        [DataMember]
-        public string paramValue { get; set; }
-    }
-    [DataContract]
-    public class OutStationData
-    {
-        [DataMember]
-        // 校验结果(OK-通过,NG-失败)
-        public string result { get; set; }
-        [DataMember]
-        // 校验失败原因
-        public string errorReason { get; set; }
-    }
-
-    public class GetPackInfoData
-    {
-        public string productCode { get; set;}
-        public string coatingTime { get; set;}
-        public List<Module> moduleList { get; set; }
-    }
-
-    public class Module
-    {
-        //模块码
-        public string moduleCode { get; set; }
-        //模块位置
-        public string lineNo { get; set; }
-        public string columnNo { get; set; }
-        public string layerNo { get; set; }
-    }
-
-    public class AndonData
-    {
-        //andon消息ID
-        public string andonNoticeCode { get; set; }
-    }
-
-    [DataContract]
-    public class AndonTypeData
-    {
-        [DataMember]
-        //andon前获取的参数，andon界面显示枚举
-        public List<AndonType> dataList;
-    }
-    [DataContract]
-    public class AndonType
-    {
-        [DataMember]
-        //P/E/M/Q/S
-        public string andonType { get; set; }
-        [DataMember]
-        public string andonCode { get; set; }
-        [DataMember]
-        public string andonName { get; set; }
-        [DataMember]
-        public string andonDesc { get; set; }
-        [DataMember]
-        public string groupName { get; set; }
-    }
-
-
-
-    
-    public class QualityStopData
-    {
-
-        public List<QualityStopItem> dataList;
-    }
-
     [DataContract]
     public class nullObject
     {
 
     }
-
-
-
-    public class QualityStopItem
-    {
-        public string equipmentID;
-        public string equShutDownKpi;
-        public string equShutDownKpiDesc;
-        public string lineStopKpi;
-        public string lineStopKpiDesc;
-        public string kpiTarget;
-        public string kpiActual;
-        public string time;
-    }
-
-    public class FinishedStation
-    {
-        public string configId;
-        public string equipmentID;
-        public string taskOrderNumber;
-        public string productPartNo;
-        public string reessNo;
-        public List<string> stationCodes;
-    }
-
 }

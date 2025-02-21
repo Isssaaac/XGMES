@@ -11,6 +11,8 @@ using System.IO;
 using  FNMES.Utility;
 using FNMES.WebUI.Logic;
 
+using FNMES.Utility.PLC;
+
 namespace CCS.WebUI
 {
     public static class AppSetting
@@ -38,12 +40,16 @@ namespace CCS.WebUI
 
         public static string WebSoftwareName { get; set; }
         public static string FactoryUrl { get; set; }
+        public static string AgvUrl { get; set; }
         public static string PlantCode { get; set; }
+
+        public static string LineCode { get; set; }
         public static int WorkId { get; set; }
         public static string Copyright { get; set; }
         public static int LogOutDateDays { get; set; }
         public static int SessionTimeout { get; set; }
         public static FTPparam FTPparam { get; set; }
+
         public static void Init(this IServiceCollection services, IConfiguration configuration)
         {
             Configuration = configuration;
@@ -62,10 +68,15 @@ namespace CCS.WebUI
             LogOutDateDays = Convert.ToInt32(configuration["LogOutDateDays"] ?? "30");
             SessionTimeout = Convert.ToInt32(configuration["SessionTimeout"] ?? "20");
             FactoryUrl = (configuration["FactoryUrl"] ?? "");
+            AgvUrl = (configuration["AgvUrl"] ?? "");
             PlantCode = (configuration["PlantCode"] ?? "");//20240418 添加
             WorkId = Convert.ToInt32(configuration["WorkId"] ?? "http://221.230.79.84:9199");
+
+            LineCode = configuration["LineCode"] ?? "0OR2";
+
             if (string.IsNullOrEmpty(_connection.DbConnectionString))
                 throw new Exception("未配置好数据库默认连接");
+
         }
         // 多个节点name格式 ：["key:key1"]
         public static string GetSettingString(string key)
@@ -78,7 +89,6 @@ namespace CCS.WebUI
             return Configuration.GetSection(key);
         }
     }
-
     public class FTPparam
     {
         public string Host { get; set; }

@@ -27,6 +27,10 @@ namespace FNMES.WebUI.Logic.Sys
         {
             using (var db = GetInstance())
             {
+                DateTime today = DateTime.Today; ;
+                DateTime startTime = today;
+                DateTime endTime = today.AddDays(1);
+
                 ISugarQueryable<SysLog> query = db.Queryable<SysLog>().Where(it => it.Type == type);
                 if (!keyWord.IsNullOrEmpty())
                 {
@@ -35,35 +39,33 @@ namespace FNMES.WebUI.Logic.Sys
                 //查询当日
                 if (index == "1")
                 {
-                    DateTime today = DateTime.Today;
-                    DateTime startTime = today;
-                    DateTime endTime = today.AddDays(1);
-                    query = query.Where(it => it.CreateTime >= startTime && it.CreateTime < endTime);
+                    today = DateTime.Today;
+                    startTime = today;
+                    endTime = today.AddDays(1);
+                    
                 }
                 //近7天
                 else if (index == "2")
                 {
-                    DateTime today = DateTime.Today;
-                    DateTime startTime = today.AddDays(-6);
-                    DateTime endTime = today.AddDays(1);
-                    query = query.Where(it => it.CreateTime >= startTime && it.CreateTime < endTime);
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-6);
+                    endTime = today.AddDays(1);
                 }
                 //近1月
                 else if (index == "3")
                 {
-                    DateTime today = DateTime.Today;
-                    DateTime startTime = today.AddDays(-29);
-                    DateTime endTime = today.AddDays(1);
-                    query = query.Where(it => it.CreateTime >= startTime && it.CreateTime < endTime);
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-29);
+                    endTime = today.AddDays(1);
                 }
                 //近3月
                 else if (index == "4")
                 {
-                    DateTime today = DateTime.Today;
-                    DateTime startTime = today.AddDays(-91);
-                    DateTime endTime = today.AddDays(1);
-                    query = query.Where(it => it.CreateTime >= startTime && it.CreateTime < endTime);
+                    today = DateTime.Today;
+                    startTime = today.AddDays(-91);
+                    endTime = today.AddDays(1);
                 }
+                query = query.SplitTable(startTime, endTime);
                 return query.OrderBy(it => it.Id, OrderByType.Desc).ToPageList(pageIndex, pageSize, ref totalCount);
             }
         }

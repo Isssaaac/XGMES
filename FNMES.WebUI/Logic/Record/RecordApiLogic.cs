@@ -11,13 +11,11 @@ namespace FNMES.WebUI.Logic.Record
 {
     public class RecordApiLogic : BaseLogic
     {
-        //注意，分表数据需要加SplitTable()
-
-        public int Insert(RecordApi model,string configId)
+        public int Insert(RecordApi model)
         {
             try
             {
-                var db = GetInstance(configId);
+                var db = GetInstance();
                 model.Id = SnowFlakeSingle.Instance.NextId();
                 model.CreateTime = DateTime.Now;
                 return db.Insertable<RecordApi>(model).SplitTable().ExecuteCommand();
@@ -25,14 +23,14 @@ namespace FNMES.WebUI.Logic.Record
             catch (Exception e)
             {
                 Logger.ErrorInfo(e.Message);
-                return 0;
+                return -1;
             }
         }
-        public List<RecordApi> GetList(int pageIndex, int pageSize, string keyWord, string configId, ref int totalCount,string index)
+        public List<RecordApi> GetList(int pageIndex, int pageSize, string keyWord , ref int totalCount,string index)
         {
             try
             {
-                var db = GetInstance(configId);
+                var db = GetInstance();
                 ISugarQueryable<RecordApi> queryable = db.Queryable<RecordApi>();
 
                 if (!keyWord.IsNullOrEmpty())
@@ -93,9 +91,6 @@ namespace FNMES.WebUI.Logic.Record
                    .OrderByDescending(it => it.Id)
                    .ToPageList(pageIndex, pageSize, ref totalCount);
                 }
-                //按月分表三个月取3张表
-                //2024.5.9增加倒序排序
-               
             }
             catch (Exception E )
             {
@@ -103,11 +98,5 @@ namespace FNMES.WebUI.Logic.Record
                 return new List<RecordApi>();
             }
         }
-
-
-
-
-
-
     }
 }

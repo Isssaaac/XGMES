@@ -49,7 +49,7 @@ namespace FNMES.Entity.DTO
 
 
     }
-
+    //测试机台
     [DataContract]
     public class TestData
     {

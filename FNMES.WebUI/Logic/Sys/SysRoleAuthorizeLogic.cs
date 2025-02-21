@@ -51,7 +51,7 @@ namespace FNMES.WebUI.Logic.Sys
             {
                 try
                 {
-                    Db.BeginTran();
+                    //Db.BeginTran();
                     //获得所有权限
                     List<SysPermission> permissionList = sysdb.MasterQueryable<SysPermission>().ToList();
                     List<long> perList = new();
@@ -103,7 +103,7 @@ namespace FNMES.WebUI.Logic.Sys
             {
                 try
                 {
-                    Db.BeginTran();
+                    //Db.BeginTran();
                     //获得所有权限
                     List<SysPermission> permissionList = sysdb.MasterQueryable<SysPermission>().ToList();
                     List<long> perList = new List<long>();
