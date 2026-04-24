@@ -12,6 +12,7 @@ using FNMES.Entity.DTO.ApiData;
 using CCS.WebUI;
 using FNMES.Utility.ResponseModels;
 using FNMES.WebUI.Controllers;
+using System.Threading.Tasks;
 
 namespace FNMES.WebUI.Areas.Record.Controllers
 {
@@ -56,15 +57,15 @@ namespace FNMES.WebUI.Areas.Record.Controllers
 
         [Route("record/transcodecellcode/transcode")]
         [HttpPost]
-        public ActionResult Transcode(string CellCodes)
+        public async Task<ActionResult> Transcode(string CellCodes)
         {
             try
             {
                 WebServiceContract web = new WebServiceContract();
                 TranscodeCellInfoParam param = new TranscodeCellInfoParam();
                 param.LineCode = AppSetting.LineCode;
-                param.CellCodes = CellCodes;
-                var ret = web.TranscodeCellInfo(param);
+                param.CellCodes = new List<string>() { CellCodes };
+                var ret = await web.TranscodeCellInfo(param);
                 if (ret.messageType == "S")
                     if (!ret.data.TranscodeCellCodes[0].IsNullOrEmpty())
                         return Success(data: ret.data.TranscodeCellCodes[0].Transcode);

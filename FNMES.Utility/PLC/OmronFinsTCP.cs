@@ -74,12 +74,14 @@ namespace FNMES.Utility.PLC
                         if (!result)
                         {
                             LogHelper.Info($"{Para.Name}读取失败，准备重连");
+                            LogHelper.Error($"{Para.Name}读取失败，准备重连");
                             await ReconnectAsync(cancellationToken);
                         }
                     }
                 }
                 catch (Exception ex)
                 {
+                    LogHelper.Error($"{Para.Name}读取plc发生异常",ex);
                     LogHelper.Info($"{Para.Name}任务发生异常",ex);
                 }
                 finally
@@ -624,6 +626,7 @@ namespace FNMES.Utility.PLC
             }
             catch (Exception e)
             {
+                LogHelper.Error($"{memory.Name}|{memory.Address}写入失败", e);
                 return false;
             }
         }
@@ -770,6 +773,7 @@ namespace FNMES.Utility.PLC
             }
             catch (Exception ex)
             {
+                LogHelper.Error($"{memory.Name}|{memory.Address}读取失败", ex);
                 IsOpen = false;
                 value = null;
                 return false;

@@ -103,9 +103,7 @@ namespace FNMES.Entity.Param
         /// 备注
         ///</summary>
         [SugarColumn(ColumnName = "Remark", IsNullable = true)]
-        public DateTime Remark { get; set; }
-
-
+        public string Remark { get; set; }
     }
 }
 

@@ -6,7 +6,10 @@ using FNMES.WebUI.Logic.Record;
 using System.CodeDom;
 using System.Diagnostics;
 using System.Threading.Tasks;
-
+using FNMES.WebUI.API;
+using System;
+using Ubiety.Dns.Core.Common;
+using System.Linq;
 namespace FNMES.WebUI.API
 {
     public static class Url
@@ -37,36 +40,44 @@ namespace FNMES.WebUI.API
         public const string UnbindMaterial = "/api/pa/uploadUnbindMaterial";               //返修房PACK拆解接口
 
         //厂级mes接口
-        public static string GetServieNameUrl = AppSetting.FactoryUrl + "/GetServieName";                            //接口测试，进行心跳测试判断网络，数据库是否正常。
-        public static string GetWorkOrderListUrl = AppSetting.FactoryUrl + "/Service/ApiService/GetWorkOrderList";                      //获取已下发的工单列表。
-        public static string GetWipCodesUrl = AppSetting.FactoryUrl + "/Service/ApiService/GetWipCodes";                                //申请在制品编号。
-        public static string SendWipInUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendWipIn";                                    //发送在制品进站。
-        public static string CheckLoadMaterialUrl = AppSetting.FactoryUrl + "/Service/ApiService/CheckLoadedMaterial";                  //对工位物料条码进行验证，并返回每一个物料条码验证结果。
-        public static string SendMaterialDataUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendMaterialData";                      //上传在制品用料数据。
-        public static string SendWipOutUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendWipOut";                                  //发送在制品出站（并包含需要的过站测试判定数据及物料信息）。
-        public static string SendResultDataUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendResultData";                          //上传在制品出站的测试结果数据。
-        public static string SendEqptStateInfoUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendEqptStateInfo";                    //发送设备状态变更信息。
-        public static string SendEqptErrorInfoUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendEqptErrorInfo";                    //上报设备故障报警信息。
-        public static string UpdateWipQaStateUrl = AppSetting.FactoryUrl + "/Service/ApiService/UpdateWipQaState";                      //判定在制品质量状态。
-        public static string GetWipRealInfoUrl = AppSetting.FactoryUrl + "/Service/ApiService/GetWipRealInfo";                          //上报设备故障报警信息。
-        public static string SendMaterialDataForFdUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendMaterialDataForFd";            //上传在制品用料数据。
-        public static string SendMultMaterialDataForFdUrl = AppSetting.FactoryUrl + "/Service/ApiService/SendMultMaterialDataForFd";    //上传在制品用料数据。
-        public static string SendProcessData = AppSetting.FactoryUrl + "/Service/ApiService/SendProcessData";                           //上传在制品关联的过程性数据（如：拧紧）
-        public static string SendMultProcessData = AppSetting.FactoryUrl + "/Service/ApiService/SendMultProcessData";                   //上传在制品关联的过程性数据（如：拧紧）
-        public static string TranscodeCellInfo = AppSetting.FactoryUrl + "/Service/ApiService/TranscodeCellInfo";                       //电芯转码
+        public static string GetServieNameUrl = AppSetting.FactoryUrl + "/xg/GetServieName";                            //接口测试，进行心跳测试判断网络，数据库是否正常。
+        public static string GetWorkOrderListUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetWorkOrderList";                      //获取已下发的工单列表。
+        public static string GetWipCodesUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetWipCodes";                                //申请在制品编号。
+        public static string SendWipInUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendWipIn";                                    //发送在制品进站。
+        public static string CheckLoadMaterialUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/CheckLoadedMaterial";                  //对工位物料条码进行验证，并返回每一个物料条码验证结果。
+        public static string SendMaterialDataUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendMaterialData";                      //上传在制品用料数据。
+        public static string SendWipOutUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendWipOut";                                  //发送在制品出站（并包含需要的过站测试判定数据及物料信息）。
+        public static string SendResultDataUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendResultData";                          //上传在制品出站的测试结果数据。
+        public static string SendEqptStateInfoUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendEqptStateInfo";                    //发送设备状态变更信息。
+        public static string SendEqptErrorInfoUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendEqptErrorInfo";                    //上报设备故障报警信息。
+        public static string UpdateWipQaStateUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/UpdateWipQaState";                      //判定在制品质量状态。
+        public static string GetWipRealInfoUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetWipRealInfo";                          //上报设备故障报警信息。
+        public static string SendMaterialDataForFdUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendMaterialDataForFd";            //上传在制品用料数据。
+        public static string SendMultMaterialDataForFdUrl = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendMultMaterialDataForFd";    //上传在制品用料数据。
+        public static string SendProcessData = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendProcessData";                           //上传在制品关联的过程性数据（如：拧紧）
+        public static string SendMultProcessData = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendMultProcessData";                   //上传在制品关联的过程性数据（如：拧紧）
+        public static string TranscodeCellInfo = AppSetting.FactoryUrl + "/xg/Service/ApiService/TranscodeCellInfo";                       //电芯转码
+        public static string GetCellInfo = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetCellInfo";                                   //获取电芯数据
+        public static string GetCellAllInfo = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetCellAllInfo";                                   //获取电芯所有数据
+        public static string GetWipInfoWithNextProcess = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetWipInfoWithNextProcess";       //获取在制品下一工序
+        public static string SendMaterialBatchInfo = AppSetting.FactoryUrl + "/xg/Service/ApiService/SendMaterialBatchInfo";               //上传最新物料批次信息
+        public static string GetReworkProcess = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetReworkProcess";                         //获取在线返修工序
+        public static string GetWipNoLabelInfo = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetWipNoLabelInfo";                       //获取包体标签信息
+        public static string GetPackMinCapacity = AppSetting.FactoryUrl + "/xg/Service/ApiService/GetPackMinCapacity";                     //获取电池包中电芯的最小容量
 
         //Agv接口
         public static string AgvTaskDeliverUrl = AppSetting.AgvUrl + "/api/XCMG/nonStaticLibraryTaskDistribution";   //Agv非静置库任务下发
         public static string AgvTaskFeedbackUrl = AppSetting.AgvUrl + "/TaskFeedBack";                               //Agv任务反馈
         public static string AgvStaticLibTaskDeliverUrl = AppSetting.AgvUrl + "/api/XCMG/batteryStorageTaskDistribution";               //Agv静置库任务下发
-        public static string AgvAskCurtainFeedbackUrl = AppSetting.AgvUrl + "/api/XCMG/gratingSecurityRequestFeedback";                    //Agv光栅安全请求反馈
+
+        public static string AgvAskCurtainFeedbackUrl = AppSetting.AgvUrl + "/api/XCMG/gratingSecurityRequestFeedback" ;                    //Agv光栅安全请求反馈
         //public static string AgvAskCurtainFeedbackUrl = AppSetting.AgvUrl +"/AskCurtainFeedBack";                    //Agv光栅安全请求反馈
     }
     public class APIMethod
     {
         private static readonly RecordApiLogic logic;
         private static readonly string url;
-
+        
         static APIMethod() { 
             logic = new RecordApiLogic();
             //url = AppSetting.FactoryUrl;
@@ -76,24 +87,44 @@ namespace FNMES.WebUI.API
         {
             //method =  url + method;
             Stopwatch stopwatch = new Stopwatch();
+            DateTime start = DateTime.Now;
             stopwatch.Start();
             string response = WebApiRequest.DoPostJson(method, param);
-            
-            if(response.IsNullOrEmpty()) {
+            DateTime end = DateTime.Now;
+
+            string rawUrl = method.Split('/').Last();
+            if (response == "超时")
+            {
+                response = "{\"messageType\":\"F\",\"message\":\"接口响应超时\",\"data\":\"超时\"}";
+                MesLogManager.LogInfo("APITimeout", $"开始时间{start},结束时间{end};，url:{method},RequestBody:{param.ToJson()},ResponseBody:{response}");
+            }
+            else if(response == "异常")
+            {
+                response = "{\"messageType\":\"F\",\"message\":\"接口响应异常\",\"data\":null}";
+                MesLogManager.LogInfo("APIError", $"开始时间{start},结束时间{end};，url:{method},RequestBody:{param.ToJson()},ResponseBody:{response}");
+            }
+            else if(response.IsNullOrEmpty()) {
                 //此处用F表示，访问接口失败。。用于区分访问接口失败和调用结果的E
-                response = "{\"messageType\":\"F\",\"message\":\"工厂接口超时或无响应\",\"data\":null}";
+                response = "{\"messageType\":\"F\",\"message\":\"接口返回空\",\"data\":null}";
+                MesLogManager.LogInfo("APIEmpty", $"开始时间{start},结束时间{end};，url:{method},RequestBody:{param.ToJson()},ResponseBody:{response}");
             }
             stopwatch.Stop();
-            if(!disableLog)
+            //if (!disableLog)
+            //{
+            //    var task = Task.Run(() => logic.Insert(new RecordApi()
+            //    {
+            //        Url = method,
+            //        RequestBody = param.ToJson(),
+            //        ResponseBody = response,
+            //         Elapsed = (int)stopwatch.Elapsed.TotalMilliseconds
+            //    }));
+            //}
+            try
             {
-                var task = Task.Run(() => logic.Insert(new RecordApi()
-                {
-                    Url = method,
-                    RequestBody = param.ToJson(),
-                    ResponseBody = response,
-                    Elapsed = (int)stopwatch.Elapsed.TotalMilliseconds
-                }));
+                string result = method.Split('/').Last();
+                MesLogManager.LogInfo(result, $"url:{method},开始时间{start},结束时间{end};，RequestBody:{param.ToJson()},ResponseBody:{response},耗时: {(int)stopwatch.Elapsed.TotalMilliseconds} ");
             }
+            catch { }
             return response;
         }
 
@@ -110,18 +141,70 @@ namespace FNMES.WebUI.API
                 response = "{\"messageType\":\"F\",\"message\":\"工厂接口超时或无响应\",\"data\":null}";
             }
             stopwatch.Stop();
-            if (!disableLog)
-            {
-                logic.Insert(new RecordApi()
-                {
-                    Url = method,
-                    RequestBody = jsonData,
-                    ResponseBody = response,
-                    Elapsed = (int)stopwatch.Elapsed.TotalMilliseconds
-                });
-            }
+            //if (!disableLog)
+            //{
+            //    logic.Insert(new RecordApi()
+            //    {
+            //        Url = method,
+            //        RequestBody = jsonData,
+            //        ResponseBody = response,
+            //        Elapsed = (int)stopwatch.Elapsed.TotalMilliseconds
+            //    });
+            //}
             return response;
         }
+
+        public  static async Task<string> CallAsync(string method, object param, bool disableLog = false, int timeout = 30000)
+        {
+            //method =  url + method;
+            Stopwatch stopwatch = new Stopwatch();
+            DateTime start = DateTime.Now;
+            stopwatch.Start();
+            string response = await WebApiRequest.DoPostJsonAsync(method, param, timeout);
+            DateTime end = DateTime.Now;
+            stopwatch.Stop();
+
+            string rawUrl = method.Split('/').Last();
+            if (response == "超时")
+            {
+                response = "{\"messageType\":\"F\",\"message\":\"接口响应超时\",\"data\":\"超时\"}";
+                MesLogManager.LogInfo("APITimeout", $"开始时间{start},结束时间{end};，url:{rawUrl},RequestBody:{param.ToJson()},ResponseBody:{response},耗时:{(int)stopwatch.Elapsed.TotalMilliseconds}");
+            }
+            else if (response == "异常")
+            {
+                response = "{\"messageType\":\"F\",\"message\":\"接口响应异常\",\"data\":null}";
+                MesLogManager.LogInfo("APIError", $"开始时间{start},结束时间{end};，url:{rawUrl},RequestBody:{param.ToJson()},ResponseBody:{response},耗时:{(int)stopwatch.Elapsed.TotalMilliseconds}");
+            }
+            else if (response.IsNullOrEmpty())
+            {
+                //此处用F表示，访问接口失败。。用于区分访问接口失败和调用结果的E
+                response = "{\"messageType\":\"F\",\"message\":\"接口返回空\",\"data\":null}";
+                MesLogManager.LogInfo("APIEmpty", $"开始时间{start},结束时间{end};，url:{rawUrl},RequestBody:{param.ToJson()},ResponseBody:{response},耗时:{(int)stopwatch.Elapsed.TotalMilliseconds}");
+            }
+            
+            //if (!disableLog)
+            //{
+            //    var task = Task.Run(() => logic.Insert(new RecordApi()
+            //    {
+            //        Url = method,
+            //        RequestBody = param.ToJson(),
+            //        ResponseBody = response,
+            //         Elapsed = (int)stopwatch.Elapsed.TotalMilliseconds
+            //    }));
+            //}
+            try
+            {
+                string result = method.Split('/').Last();
+                MesLogManager.LogInfo(result, $"url:{method},开始时间{start},结束时间{end};，RequestBody:{param.ToJson()},ResponseBody:{response},耗时: {(int)stopwatch.Elapsed.TotalMilliseconds} ");
+            }
+            catch { }
+            return response;
+        }
+
+
+
+
+
     }
 }
 

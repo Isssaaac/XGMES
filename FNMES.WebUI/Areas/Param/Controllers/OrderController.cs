@@ -22,6 +22,7 @@ using FNMES.Entity.Record;
 using FNMES.Utility.ResponseModels;
 using FNMES.Service.WebService;
 using CCS.WebUI;
+using System.Threading.Tasks;
 
 namespace MES.WebUI.Areas.Param.Controllers
 {
@@ -92,16 +93,16 @@ namespace MES.WebUI.Areas.Param.Controllers
 
         [Route("param/order/getOrder")]
         [HttpPost]
-        public ActionResult GetOrder()
+        public async Task< ActionResult> GetOrder()
         {
             try
             {
                 GetWorkOrderListParam param = new GetWorkOrderListParam();
                 param.LineCode = AppSetting.LineCode;
-
+                param.StationCode = "P12_Z150_1";
                 param.States = new List<int>() { 3 };
                 WebServiceContract web = new WebServiceContract();
-                var ret = web.GetWorkOrderList(param);
+                var ret = await web.GetWorkOrderList(param);
                 if (ret.messageType == "S")
                     return Success();
                 else

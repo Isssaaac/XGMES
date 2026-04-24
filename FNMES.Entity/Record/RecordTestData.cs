@@ -11,7 +11,7 @@ namespace FNMES.Entity.Record
     [SugarTable("Record_TestData_{year}{month}{day}")]
     public class RecordTestData : RecordBase
     {
-        [SugarColumn(ColumnName = "productCode", ColumnDataType = "varchar(40)", IsNullable = true)]
+        [SugarColumn(ColumnName = "productCode", ColumnDataType = "varchar(400)", IsNullable = true)]
         // 内控码
         public string ProductCode { get; set; }
         // 结果

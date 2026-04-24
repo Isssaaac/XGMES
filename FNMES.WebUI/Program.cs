@@ -43,6 +43,8 @@ using System.Collections.Generic;
 using System.Linq;
 using FNMES.Entity.Param;
 using Org.BouncyCastle.Asn1.Mozilla;
+using FNMES.WebUI.API.agv;
+using System.Threading;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddCommandLine(args);
@@ -163,6 +165,7 @@ app.UseEndpoints(endpoints =>
 {
     endpoints.MapControllers();
 });
+
 
 
 app.Run();

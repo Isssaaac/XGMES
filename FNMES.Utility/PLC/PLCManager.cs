@@ -9,6 +9,7 @@ using System.Runtime.Serialization.Formatters.Binary;
 using FNMES.Utility.Logs;
 using System.Diagnostics;
 using POmronFinsTCP.Net;
+using log4net.Repository.Hierarchy;
 
 namespace FNMES.Utility.PLC
 {
@@ -21,6 +22,7 @@ namespace FNMES.Utility.PLC
         public static readonly Dictionary<string, Type> PLCCategoryCollection = new Dictionary<string, Type>();
         private static bool _configFlag = false;
         private static readonly List<Task> OpenPLCTaskList = new List<Task>();
+        private static readonly object PLC_lock = new object();
 
         private static string FilePath { get; set; }
 
@@ -197,87 +199,153 @@ namespace FNMES.Utility.PLC
             busys = new List<string>();
             types = new List<string>();
             processes = new List<string>();
-            
-
-            foreach (var plc in PLCs)
+            try
             {
-                var hand = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料握手")).Select(it=>it.Name).ToList();
-                hands.AddRange(hand);
-                var busy = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料BUSY")).Select(it => it.Name).ToList();
-                busys.AddRange(busy);
-                var type = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料类型")).Select(it => it.Name).ToList();
-                types.AddRange(type);
-                var process = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料工序")).Select(it => it.Name).ToList();
-                processes.AddRange(process);
+                lock (PLC_lock)
+                {
+
+                    foreach (var plc in PLCs)
+                    {
+                        var hand = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料握手")).Select(it => it.Name).ToList();
+                        hands.AddRange(hand);
+                        var busy = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料BUSY")).Select(it => it.Name).ToList();
+                        busys.AddRange(busy);
+                        var type = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料类型")).Select(it => it.Name).ToList();
+                        types.AddRange(type);
+                        var process = plc.Value.Para.MemoryList.Where(it => it.Name.StartsWith(registerStart) && it.Name.EndsWith("_PLC请求上料工序")).Select(it => it.Name).ToList();
+                        processes.AddRange(process);
+                    }
+                }
+                if (hands?.Count == 0 || busys?.Count == 0 || types?.Count == 0 || hands?.Count != busys?.Count || hands?.Count != types?.Count || processes?.Count != types?.Count)
+                    return false;
             }
-            if (hands?.Count == 0 || busys?.Count == 0 || types?.Count == 0 || hands?.Count != busys?.Count || hands?.Count != types?.Count || processes?.Count != types?.Count)
+            catch (Exception e)
+            {
                 return false;
-            
+            }
             return true;
         }
-            
+        
         //写入寄存器
         public static bool write(string reigsterName, short value)
         {
             bool ret = false;
-            foreach (var plc in PLCs)
+            bool isExisted = false;
+            try
             {
-                if (plc.Value.Para.MemoryList.Exists(it => it.Name == reigsterName))
+                Stopwatch stopwatch = new Stopwatch();
+                stopwatch.Start();
+                foreach (var plc in PLCs)
                 {
-                    ret = plc.Value.Write(reigsterName, value);
-                    break;
+                   
+                    if (plc.Value.Para.MemoryList.Exists(it => it.Name == reigsterName))
+                    {
+                        isExisted = true;
+                        lock (PLC_lock)
+                        {
+                            plc.Value.values[reigsterName][0] = value;
+                            ret = plc.Value.Write(reigsterName, value);
+                            stopwatch.Stop();
+                            if (ret == false)
+                                LogHelper.Error($"寄存器名称为{reigsterName},写入失败,耗时:{(int)stopwatch.Elapsed.TotalMilliseconds}ms");
+                            break;
+                        }
+                    }
                 }
+                stopwatch.Stop();
+                if (isExisted == false)
+                    LogHelper.Error($"寄存器名称为{reigsterName},没找到对应寄存器,耗时:{(int)stopwatch.Elapsed.TotalMilliseconds}ms");
+            }
+            catch (Exception e)
+            {
+                LogHelper.Error($"寄存器名称为{reigsterName},写入失败",e);
+                ret = false;
             }
             return ret;
         }
 
         public static bool readValues(string plcName, out Dictionary<string, List<short>> values)
         {
-            values = PLCManager.Get<PLCBase>(plcName).getValues();
+            lock (PLC_lock)
+            {
+                values = PLCManager.Get<PLCBase>(plcName).getValues();
+            }
             return PLCManager.Get<PLCBase>(plcName).result;
+
         }
 
         public static bool regNameToReg(string plcName,string regName, out string reg)
         {
-            if (PLCManager.Get<PLCBase>(plcName).Para.MemoryList.Exists(it => it.Name == regName))
+            lock (PLC_lock)
             {
-                reg = PLCManager.Get<PLCBase>(plcName).Para.MemoryList.Where(it => it.Name == regName).Select(it => it.Address).First();
-                return true;
+                if (PLCManager.Get<PLCBase>(plcName).Para.MemoryList.Exists(it => it.Name == regName))
+                {
+                    reg = PLCManager.Get<PLCBase>(plcName).Para.MemoryList.Where(it => it.Name == regName).Select(it => it.Address).First();
+                    return true;
+                }
+                reg = "";
             }
-            reg = "";
             return false;
         }
+
+        //读取寄存器
         public static bool read(string reigsterName,out short value)
         {
-            value = -1;
             bool ret = false;
-            foreach (var plc in PLCs)
-            {
-                if (plc.Value.Para.MemoryList.Exists(it => it.Name == reigsterName))
+            value = -1;
+            try { 
+            lock (PLC_lock)
                 {
-                    value = plc.Value.values[reigsterName][0];
-                    ret = plc.Value.result;
-                    break;
+                
+
+                foreach (var plc in PLCs)
+                {
+                    if (plc.Value.Para.MemoryList.Exists(it => it.Name == reigsterName))
+                    {
+                        value = plc.Value.values[reigsterName][0];
+                        ret = plc.Value.result;
+                        break;
+                    }
+                }
                 }
             }
+            catch (Exception e)
+            {
+                ret = false;                
+            }
             return ret;
+            
         }
 
         public static bool read(string reigsterName, out short[] value)
         {
-            value = null;
             bool ret = false;
-            foreach (var plc in PLCs)
+            value = null;
+            try
             {
-                bool exist = plc.Value.Para.MemoryList.Exists(it => it.Name == reigsterName);
-                if (exist)
+                lock (PLC_lock)
                 {
-                    value = plc.Value.values[reigsterName].ToArray();
-                    ret = plc.Value.result;
-                    break;
+                    
+
+                    foreach (var plc in PLCs)
+                    {
+                        bool exist = plc.Value.Para.MemoryList.Exists(it => it.Name == reigsterName);
+                        if (exist)
+                        {
+                            value = plc.Value.values[reigsterName].ToArray();
+                            ret = plc.Value.result;
+                            break;
+                        }
+                    }
                 }
             }
+            catch (Exception e)
+            {
+                ret = false;
+            }
             return ret;
+
+            
         }
     }
 }

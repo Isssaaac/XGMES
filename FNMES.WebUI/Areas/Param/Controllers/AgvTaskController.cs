@@ -17,6 +17,7 @@ using MySqlX.XDevAPI.Relational;
 using System.Linq.Expressions;
 using FNMES.Utility.Network;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace FNMES.WebUI.Areas.Param.Controllers
 {
@@ -103,7 +104,7 @@ namespace FNMES.WebUI.Areas.Param.Controllers
 
         [Route("/param/agvtask/taskstaticlib")]
         [HttpPost]
-        public ActionResult taskStaticLib(AgvStaticLibTaskDeliverParam data)
+        public async Task<ActionResult> taskStaticLib(AgvStaticLibTaskDeliverParam data)
         {
             switch (data.callType)
             {
@@ -117,7 +118,7 @@ namespace FNMES.WebUI.Areas.Param.Controllers
                     return Error("下发类型错误");
             }
             WebServiceContract web = new WebServiceContract();
-            var ret = web.AgvStaticLibTaskDeliver(data);
+            var ret = await web.AgvStaticLibTaskDeliver(data);
             return ret.messageType == "S"? Success() : Error();
         }
 

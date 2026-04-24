@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FNMES.WebUI.Logic.Record;
+using FNMES.WebUI.API.agv;
 
 namespace FNMES.WebUI
 {
@@ -42,7 +43,9 @@ namespace FNMES.WebUI
             
             //日志配置
             Utility.Logs.LogHelper.Init(File.ReadAllText(Utility.Extension.MyEnvironment.RootPath("Configs/log4net.config")));
-            Logger.RunningInfo("日志框架初始化");
+            Logger.RunningInfo("运行日期框架初始化");
+            Logger.ErrorInfo("错误日志框架初始化");
+            Logger.OperateInfo("操作日志框架初始化");
 
             sysLineLogic = new SysLineLogic();
             BaseLogic baseLogic = new BaseLogic();
@@ -95,7 +98,22 @@ namespace FNMES.WebUI
             {
                 //_timer = new Timer(DoHeartbeat, null, TimeSpan.Zero, TimeSpan.FromSeconds(10));
             }
-            //return Task.CompletedTask;
+
+            rasterQueueExample example = new rasterQueueExample();
+            example.stringToQueue(); // 先初始化队列
+            example.StartInfiniteLoop(); // 启动异步循环
+            ////声明光栅后台
+            //rasterQueueExample example = new rasterQueueExample();
+
+            ////初始化光栅缓存区
+            //example.stringToQueue();
+
+            ////创建光栅信号的缓存区线程
+            //Thread loopThread = new Thread(example.InfiniteLoop);
+
+            ////运行光栅信号的缓存区线程
+            //loopThread.Start();
+            ////return Task.CompletedTask;
         }
 
         //private void DoHeartbeat(object state)

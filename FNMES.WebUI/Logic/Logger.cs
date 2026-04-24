@@ -22,22 +22,22 @@ namespace FNMES.WebUI.Logic
         private static object _lock = new object();
         private static void Log(string type, string message)
         {
-            lock (_lock)
-            {
-                var client = BaseLogic.GetInstance();
-                SysLog log = new SysLog();
-                log.Id = SnowFlakeSingle.instance.NextId();
-                log.Type = type;
-#if !NETFRAMEWORK
-                log.ThreadId = Thread.GetCurrentProcessorId();
-#else
-                log.ThreadId = Thread.CurrentThread.ManagedThreadId;
-#endif
-                log.Message = message;
-                log.CreateTime = DateTime.Now;
-                client.Insertable<SysLog>(log).SplitTable().ExecuteCommand();
-                //Insert(log);
-            }
+//            lock (_lock)
+//            {
+//                var client = BaseLogic.GetInstance();
+//                SysLog log = new SysLog();
+//                log.Id = SnowFlakeSingle.instance.NextId();
+//                log.Type = type;
+//#if !NETFRAMEWORK
+//                log.ThreadId = Thread.GetCurrentProcessorId();
+//#else
+//                log.ThreadId = Thread.CurrentThread.ManagedThreadId;
+//#endif
+//                log.Message = message;
+//                log.CreateTime = DateTime.Now;
+//                client.Insertable<SysLog>(log).SplitTable().ExecuteCommand();
+//                //Insert(log);
+//            }
         }
 
 
@@ -48,7 +48,7 @@ namespace FNMES.WebUI.Logic
         /// <param name="message"></param>
         public static void OperateInfo(string message)
         {
-            Log("Operate", message);
+            //Log("Operate", message);
             LogHelper.Operate(message);
         }
 
@@ -59,7 +59,7 @@ namespace FNMES.WebUI.Logic
         public static void RunningInfo(string message)
         {
             LogHelper.Info(message);
-            Log("Running", message);
+            //Log("Running", message);
         }
 
 
@@ -72,7 +72,7 @@ namespace FNMES.WebUI.Logic
             MethodBase methodBase = new StackTrace(true).GetFrame(1).GetMethod();
             string methodName = $"{methodBase.DeclaringType.Name}.{methodBase.Name}";
             message = methodName + "->" + message;
-            Log("Error", message);
+            //Log("Error", message);
             LogHelper.Error(message);
         }
 
@@ -81,7 +81,7 @@ namespace FNMES.WebUI.Logic
             MethodBase methodBase = new StackTrace(true).GetFrame(1).GetMethod();
             string methodName = $"{methodBase.DeclaringType.Name}.{methodBase.Name}";
             message = methodName + "->" + message;
-            Log("Error", message);
+            //Log("Error", message);
             LogHelper.Error(message,ex);
         }
     }
