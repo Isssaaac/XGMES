@@ -98,7 +98,7 @@ namespace MES.WebUI.Areas.Param.Controllers
             {
                 GetWorkOrderListParam param = new GetWorkOrderListParam();
                 param.LineCode = AppSetting.LineCode;
-
+                param.StationCode = "P12_Z150_1";
                 param.States = new List<int>() { 3 };
                 WebServiceContract web = new WebServiceContract();
                 var ret = web.GetWorkOrderList(param);

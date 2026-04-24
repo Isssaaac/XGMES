@@ -99,18 +99,5 @@ namespace FNMES.Entity.Record
         /// </summary>
         [SugarColumn(ColumnName = "ShiftDate", IsNullable = true)]
         public string ShiftDate { get; set; }
-
-        /// <summary>
-        /// 工位检测测试结果数据
-        /// </summary>
-        [Navigate(NavigateType.OneToMany, nameof(RecordWipOutTestItem.Pid))]//一对多
-        public List<RecordWipOutTestItem> RecordWipOutTestItemList{ get; set; }
-
-        /// <summary>
-        /// 工位所使用的物料信息
-        /// </summary>
-
-        [Navigate(NavigateType.OneToMany, nameof(RecordWipOutUsedMaterial.Pid))]//一对多
-        public List<RecordWipOutUsedMaterial> RecordWipOutUsedMaterialList { get; set; }
     }
 }

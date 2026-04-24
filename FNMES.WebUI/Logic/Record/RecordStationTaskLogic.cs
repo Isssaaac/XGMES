@@ -37,7 +37,8 @@ namespace FNMES.WebUI.Logic.Record
         public void startAgvTaskDispatcher()
         {
             LogHelper.Info("Agv调度服务启动");
-            var task = Task.Factory.StartNew(
+        }
+           /* var task = Task.Factory.StartNew(
                 async () => await AgvTaskDispatcher(_cts.Token),
                 _cts.Token,
                 TaskCreationOptions.LongRunning,
@@ -71,14 +72,14 @@ namespace FNMES.WebUI.Logic.Record
                             {
                                 Stopwatch stopwatch = new Stopwatch();
                                 stopwatch.Start();
-                                //查询在工位任务表中是否存在
+                                //查询在工位任务表中是否存在对应的工序
                                 var target = allTargetStation.Where(it => it.ProcessCode == nextProcess.ProcessCode).First();
                                 if (!target.IsNullOrEmpty())
                                 {
                                     AgvTaskDeliverParamEx agvTask = new AgvTaskDeliverParamEx()
                                     {
                                         start = startStation.StationCode,
-                                        target = target.StationCode,
+                                        target = target.StationCode, //多对多的单机无法下发
                                         processStart = startStation.ProcessCode,
                                         processTarget = target.ProcessCode,
                                         productCode = startStation.ProductCode,
@@ -146,7 +147,7 @@ namespace FNMES.WebUI.Logic.Record
                     LogHelper.Info("Agv调度任务发生异常",e);
                 }
             }
-        }
+        }*/
 
         //通过当前工序获取下一个工序
         public bool GetNextProcessCode(RecordStationTask currentProcess,out ParamRoute NextProcessCode)

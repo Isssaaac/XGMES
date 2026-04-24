@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Threading.Tasks;
 using System.Web;
 
 namespace FNMES.Utility.Network
@@ -382,6 +383,27 @@ namespace FNMES.Utility.Network
                  return null;
             }
         }
+
+
+        public static async Task<string> DoPostDataAsync(string url, string data, string contentType, int? timeout)
+        {
+            try
+            {
+                HttpWebResponse response = CreatePostHttpResponse(url, data, contentType, timeout, null, Encoding.UTF8, null);
+                using (Stream responseStream = response.GetResponseStream())
+                {
+                    using (StreamReader sReader = new StreamReader(responseStream))
+                    {
+                        return await sReader.ReadToEndAsync();
+                    }
+                }
+            }
+            catch (Exception exp)
+            {
+                return null;
+            }
+        }
+
 
         public static string DoPostData(string url, string data, int? timeout)
         {

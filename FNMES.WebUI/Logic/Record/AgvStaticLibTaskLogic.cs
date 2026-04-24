@@ -66,23 +66,33 @@ namespace FNMES.WebUI.Logic.Record
                 AgvRet agvRet = JsonConvert.DeserializeObject<AgvRet> (ret);
                 retMessage = new RetMessage<AgvRet>(agvRet, RetCode.Success, "");
                 //retMessage = ret.ToObject<RetMessage<AgvRet>>();
-                if (retMessage.data.IsNullOrEmpty())
+                if (agvRet.Data == "超时")
                 {
-                    retMessage.data = new AgvRet();
-                    retMessage.data.Result = "-1";
-                    retMessage.data.Msg = "AGV无返回";
-                    Logger.RunningInfo($"下发静置库AGV任务失败，任务号:{task.TaskId},呼叫类型:{task.CallType},物料类型:{task.ProductType},AGV无返回");
-                    Db.RollbackTran();
-                    return -1;
+                    retMessage.data.Code = "0";
+                    retMessage.data.Result = "0";
+                    retMessage.data.Msg = "AGV响应超时";
+                    Logger.RunningInfo($"下发AGV任务超时，任务号:{task.TaskId},起点:{task.Start},终点:{task.Target},区域:{task.Region},AGV无返回");
                 }
-                else if (retMessage.data.Code != "0")
+                else
                 {
-                    retMessage.data = new AgvRet();
-                    retMessage.data.Result = "-1";
-                    retMessage.data.Msg = $"AGV返回异常代码{retMessage.data.Code},异常信息{retMessage.data.Msg}";
-                    Logger.RunningInfo($"下发静置库AGV任务失败，任务号:{task.TaskId},呼叫类型:{task.CallType},物料类型:{task.ProductType}。AGV返回异常代码{retMessage.data.Code},异常信息{retMessage.data.Msg}");
-                    Db.RollbackTran();
-                    return -1;
+                    if (retMessage.data.IsNullOrEmpty())
+                    {
+                        retMessage.data = new AgvRet();
+                        retMessage.data.Result = "-1";
+                        retMessage.data.Msg = "AGV无返回";
+                        Logger.RunningInfo($"下发静置库AGV任务失败，任务号:{task.TaskId},呼叫类型:{task.CallType},物料类型:{task.ProductType},AGV无返回");
+                        Db.RollbackTran();
+                        return -1;
+                    }
+                    else if (retMessage.data.Code != "0")
+                    {
+                        retMessage.data = new AgvRet();
+                        retMessage.data.Result = "-1";
+                        retMessage.data.Msg = $"AGV返回异常代码{retMessage.data.Code},异常信息{retMessage.data.Msg}";
+                        Logger.RunningInfo($"下发静置库AGV任务失败，任务号:{task.TaskId},呼叫类型:{task.CallType},物料类型:{task.ProductType}。AGV返回异常代码{retMessage.data.Code},异常信息{retMessage.data.Msg}");
+                        Db.RollbackTran();
+                        return -1;
+                    }
                 }
                 return result;
             }

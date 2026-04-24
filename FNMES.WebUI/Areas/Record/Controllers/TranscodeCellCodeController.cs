@@ -63,7 +63,7 @@ namespace FNMES.WebUI.Areas.Record.Controllers
                 WebServiceContract web = new WebServiceContract();
                 TranscodeCellInfoParam param = new TranscodeCellInfoParam();
                 param.LineCode = AppSetting.LineCode;
-                param.CellCodes = CellCodes;
+                param.CellCodes = new List<string>() { CellCodes };
                 var ret = web.TranscodeCellInfo(param);
                 if (ret.messageType == "S")
                     if (!ret.data.TranscodeCellCodes[0].IsNullOrEmpty())

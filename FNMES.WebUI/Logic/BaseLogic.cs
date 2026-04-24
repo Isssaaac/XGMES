@@ -23,6 +23,7 @@ using System.IO;
 using System.ServiceModel.Channels;
 using FNMES.Entity.Record;
 using System.Linq.Expressions;
+using System.Diagnostics;
 
 namespace FNMES.WebUI.Logic.Base
 {
@@ -214,6 +215,7 @@ namespace FNMES.WebUI.Logic.Base
             {
                 ISqlSugarClient db = GetInstance();
                 Type[] types ={
+                        typeof(RecordProcessData),
                         typeof(RecordStationTask),
                         typeof(ParamApiSetting),
                         typeof(RecordAgvTask),
@@ -230,6 +232,7 @@ namespace FNMES.WebUI.Logic.Base
                         typeof(RecordWipOutTestItem),
                         typeof(RecordWipOutUsedMaterial),
                         typeof(RecordWipRealInfo),
+                        typeof(RecordSendMaterialBatchInfo),
                         typeof(ParamPLC),
                         typeof(ParamPLCRegister),
                         typeof(ParamRoute),
@@ -239,7 +242,11 @@ namespace FNMES.WebUI.Logic.Base
                         typeof(SysRole),
                         typeof(SysRoleAuthorize),
                         //typeof(SysUserLogOn),
-                        typeof(SysPermission)
+                        typeof(SysPermission),
+                        typeof(RecordGetWipNoLabelInfo),
+                        typeof(RecordAGVraster),
+                        typeof(RecordAGVraster_cache),
+                        typeof(ParamKey)
                      };
                 db.CodeFirst.SetStringDefaultLength(500).InitTables(types);
                 if (!db.Queryable<ParamApiSetting>().Any())
@@ -347,26 +354,26 @@ namespace FNMES.WebUI.Logic.Base
         /// <typeparam name="TTable"></typeparam>
         /// <param name="models"></param>
         /// <returns></returns>
-        public int InsertSplitTableList<TTable>(List<TTable> models) where TTable : RecordBase
-        {
-            try
-            {
-                var db = GetInstance();
+        //public int InsertSplitTableList<TTable>(List<TTable> models) where TTable : RecordBase
+        //{
+        //    try
+        //    {
+        //        var db = GetInstance();
                 //是否能生效
-                foreach (var model in models)
-                {
-                    model.Id = SnowFlakeSingle.Instance.NextId();
-                    model.CreateTime = DateTime.Now;
-                }
-                var ret = db.Insertable(models).SplitTable().ExecuteCommand();
-                return ret;
-            }
-            catch (Exception e)
-            {
-                Logger.ErrorInfo($"上传批量数据失败", e);
-                return -1;
-            }
-        }
+        //        foreach (var model in models)
+        //        {
+       //             model.Id = SnowFlakeSingle.Instance.NextId();
+       //             model.CreateTime = DateTime.Now;
+       //         }
+       //         var ret = db.Insertable(models).SplitTable().ExecuteCommand();
+       //         return ret;
+       //     }
+       //     catch (Exception e)
+       //     {
+       //         Logger.ErrorInfo($"上传批量数据失败", e);
+       //         return -1;
+       //     }
+       // }
 
         /// <summary>
         /// ID在这里面定
@@ -525,7 +532,27 @@ namespace FNMES.WebUI.Logic.Base
             }
         }
 
-        
+        //插入光栅请求表格
+        public int Insertraster(RecordAGVraster model)
+        {
+            try
+            {
+                var db = GetInstance();
+                //model.Id = SnowFlakeSingle.Instance.NextId();
+                
+                model.CreateTime = DateTime.Now;
+                Stopwatch stopwatch = Stopwatch.StartNew();
+                var ret = db.Insertable(model).ExecuteCommand();
+                stopwatch.Stop();
+                Logger.RunningInfo($"插入光栅请求完成，耗费时间{stopwatch.ElapsedMilliseconds}");
+                return ret;
+            }
+            catch (Exception e)
+            {
+                Logger.ErrorInfo($"插入光栅请求失败", e);
+                return -1;
+            }
+         }
 
         /// <summary>
         /// 无分表表格更新

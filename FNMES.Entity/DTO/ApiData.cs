@@ -1,4 +1,5 @@
-﻿using Org.BouncyCastle.Bcpg;
+﻿using Newtonsoft.Json.Linq;
+using Org.BouncyCastle.Bcpg;
 using SqlSugar;
 using System;
 using System.Collections.Generic;
@@ -150,8 +151,6 @@ namespace FNMES.Entity.DTO.ApiData
         public string ShiftUser;
         public string ShiftCode;
         public DateTime ShiftDate;
-        public List<TestItemDTO> ResultDatas;
-        public List<UsedMaterialDTO> MaterialDatas;
     }
     public class TestItemDTO 
     {
@@ -159,14 +158,14 @@ namespace FNMES.Entity.DTO.ApiData
         public string ItemParamName;
         public string ItemParamValue;
         public string ItemParamUnit;
-        public string ItemParamLimit;
+        public string ItemParamLimt;
         public DateTime ItemParamTime;
         public string ItemParamCond;
         public string ItemAppName;
         public string ItemParamResult;
         public string ItemParamResultDesc;
-        public string ItemParamLimitDown;
-        public string ItemParamLimitUp;
+        public string ItemParamLimtDown;
+        public string ItemParamLimtUp;
         public string ChildWipNo;
     }
     //上传在制品结果数据
@@ -245,7 +244,7 @@ namespace FNMES.Entity.DTO.ApiData
     public class TranscodeCellInfoParam
     {
         public string LineCode;
-        public string CellCodes;
+        public List<string> CellCodes;
     }
 
     public class OutTranscodeCellCode
@@ -269,7 +268,31 @@ namespace FNMES.Entity.DTO.ApiData
         public List<int> States;
         public List<string> OrderNos;
     }
-    
+
+    public class SendProcessDataParamEX
+    {
+        public string StationCode;
+        public string ProcessCode;
+        public string LineCode;
+        public string WipNo;
+        public string OrderNo;
+        public string ConType;
+        public List<string> ParamNames;
+        public List<List<string>> ParamDatas;
+    }
+    public class SendProcessDataParam
+    {
+        public string StationCode;
+        public string ProcessCode;
+        public string LineCode;
+        public string WipNo;
+        public string OrderNo;
+        public string ConType;
+        public List<string> ParamNames;
+        public List<string> ParamDatas;
+      
+    }
+
     public class OrderDTO
     {
         public string OrderNo;
@@ -286,6 +309,58 @@ namespace FNMES.Entity.DTO.ApiData
         public string LineCode;
         public DateTime PlanTime;
         public string Remark;
+    }
+    
+    //获取电芯数据
+    public class GetCellInfoParam
+    {
+        public List<string> CellList;
+    }
+
+    //获取所有电芯数据
+    public class GetCellAllInfoParam
+    {
+        public List<string> CellList;
+    }
+
+    //获取包体标签信息
+    public class GetWipNoLabelInfoParam
+    {
+        public string WipNo;
+        public string LineCode;
+    }
+
+    
+
+    //获取在制品下一工序
+    public class GetWipInfoWithNextProcessParam
+    {
+        public string WipNo;
+    }
+
+
+    public class GetPackMinCapacityParam
+    {
+        public string packno;
+    }
+
+    //上传最新物料批次信息
+    public class SendMaterialBatchInfoParam
+    {
+        public string LineCode;
+        public string StationCode;
+        public string MMaterialName;
+        public string MMaterialSn;
+        public string MMaterialCode;
+        public string ProcessCode;
+        public string MMaterialUnit;
+        public string MMaterialTraceType;
+    }
+
+    //获取返修工序
+    public class GetReworkProcessParam
+    {
+        public string WipNo;
     }
 
 
@@ -335,6 +410,12 @@ namespace FNMES.Entity.DTO.ApiData
         public string processTarget { get; set; }
         //ng标志，1ng，0正常
         public string ng { set; get; }
+
+        //任务优先级
+        public string priority {  set; get; }
+
+        //任务类型
+        public string taskType { set; get; }
     }
 
     //WMS->AGV：任务下发(非静置库)
@@ -354,6 +435,12 @@ namespace FNMES.Entity.DTO.ApiData
         public string region { get; set; }
         //ng，1ng，0正常
         public string ng { get; set; }
+
+        //任务优先级
+        public string priority { set; get; }
+
+        //任务类型
+        public string taskType { set; get; }
     }
     //AGV-->WMS：任务下发反馈(非静置库)
     public class TaskReportParam
@@ -413,6 +500,9 @@ namespace FNMES.Entity.DTO.ApiData
         public string gratingNo { get; set; }
         public string accessType { get; set; }
         public string peripheralsId { get; set; }
+
+        //带载
+        public string loadState { get; set; }  
     }
     //光栅安全请求反馈
     public class AskCurtainFeedbackParam
@@ -446,6 +536,46 @@ namespace FNMES.Entity.DTO.ApiData
             this.DataEx = DataEx;
         }
         public AgvRet()
+        {
+            Result = "-1";
+            Code = "-1";
+        }
+    }
+
+   
+
+    //反查数据库获取AGV光栅请求，最新ID及名称
+    public class AgvRasterResult
+    {
+        public string 任务ID { get; set; }
+        public string 光栅AGV名称 { get; set; }
+    }
+
+
+
+
+    public class getStaticLibStatus
+    {
+        //结果
+        public string Result;
+        //Code:0-任务创建成功，非 0-任务创建失败
+        public string Code;
+        //错误信息
+        public string Msg;
+        //Agvjson数据
+        public JObject Data;
+        //PRIMARYKEY
+        public string DataEx;
+
+        public getStaticLibStatus(bool result, string Msg, JObject Data, string DataEx = "")
+        {
+            Result = result ? "0" : "-1";
+            Code = result ? "0" : "-1";
+            this.Msg = Msg;
+            this.Data = Data;
+            this.DataEx = DataEx;
+        }
+        public getStaticLibStatus()
         {
             Result = "-1";
             Code = "-1";

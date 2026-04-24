@@ -6,7 +6,7 @@ using System.Text;
 
 namespace FNMES.Utility.Logs
 {
-    /// <summary>     
+    /// <summary>    
     /// Log4Net日志框架辅助类。     
     /// </summary>     
     public static class LogHelper
